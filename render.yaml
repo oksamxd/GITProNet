@@ -60,19 +60,19 @@ services:
       - key: ENABLE_SWAGGER
         value: 'true'
       - key: FRONTEND_URL
-        sync: false
+        value: https://gitpronet-web.onrender.com
       - key: CORS_ORIGIN
-        sync: false
+        value: https://gitpronet-web.onrender.com
 
       # OIDC Authentication (Auth0 Free Tier)
       - key: OIDC_ISSUER_URL
-        sync: false
+        value: https://dev-qdd6c6qj0h1dzmgk.us.auth0.com/
       - key: OIDC_CLIENT_ID
-        sync: false
+        value: 8nTTJYgPAe30lOrKrA49qxZYzGOOE6XX
       - key: OIDC_CLIENT_SECRET
         sync: false
       - key: OIDC_REDIRECT_URI
-        sync: false
+        value: https://gitpronet-web.onrender.com/api/v1/auth/callback
       - key: OIDC_SCOPES
         value: openid profile email
       - key: OIDC_ALLOW_INSECURE_HTTP
