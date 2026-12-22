@@ -79,16 +79,32 @@ export class OidcClientService {
       execute: executeModifiers,
     };
 
-    const config = await client.discovery(
-      issuerUrl,
-      env.OIDC_CLIENT_ID,
-      {
-        redirect_uris: [env.OIDC_REDIRECT_URI],
-        response_types: ['code'],
-      },
-      clientAuth,
-      discoveryOptions,
-    );
+    let config: OpenIdClient.Configuration;
+    try {
+      config = await client.discovery(
+        issuerUrl,
+        env.OIDC_CLIENT_ID,
+        {
+          redirect_uris: [env.OIDC_REDIRECT_URI],
+          response_types: ['code'],
+        },
+        clientAuth,
+        discoveryOptions,
+      );
+    } catch (error) {
+      const cause = (error as { cause?: { code?: string; message?: string } }).cause;
+      this.logger.error('OIDC discovery request failed', {
+        issuerHost: issuerUrl.host,
+        issuerProtocol: issuerUrl.protocol,
+        errorMessage: error instanceof Error ? error.message : String(error),
+        causeCode: cause?.code,
+        causeMessage: cause?.message,
+      });
+      throw new ServiceUnavailableException({
+        errorCode: ErrorCode.SERVICE_UNAVAILABLE,
+        message: 'OIDC identity provider discovery failed',
+      });
+    }
 
     const discoveredIssuer = config.serverMetadata().issuer;
     const expectedNormalized = env.OIDC_ISSUER_URL.replace(/\/+$/, '');
