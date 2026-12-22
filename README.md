@@ -73,4 +73,5 @@ Centralized modular monolith platform for GITProNet membership registration, ver
 - [Database Relationships](docs/database-relationships.md)
 - [Database Security](docs/database-security.md)
 - [Migration Guide](docs/migration-guide.md)
+- [Render Deployment Guide](docs/deployment-render.md)
 - [Requirement Traceability](docs/requirement-traceability.md)

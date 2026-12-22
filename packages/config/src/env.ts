@@ -357,7 +357,13 @@ export const workerEnvSchema = z
 export const webEnvSchema = z.object({
   NODE_ENV: nodeEnvSchema,
   NEXT_PUBLIC_APP_NAME: z.string().min(1).default('GITProNet'),
-  NEXT_PUBLIC_API_BASE_URL: z.string().url().default('http://localhost:4000/api/v1'),
+  NEXT_PUBLIC_API_BASE_URL: z
+    .string()
+    .refine(
+      (val) => val.startsWith('/') || z.string().url().safeParse(val).success,
+      'NEXT_PUBLIC_API_BASE_URL must be an absolute URL or a root-relative path starting with /',
+    )
+    .default('http://localhost:4000/api/v1'),
   NEXT_PUBLIC_DEFAULT_COUNTRY_CODE: z.string().length(2).default('IN'),
 });
 

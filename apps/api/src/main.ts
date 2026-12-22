@@ -20,9 +20,14 @@ async function bootstrap(): Promise<void> {
 
   app.enableShutdownHooks();
 
-  await app.listen(env.API_PORT, env.API_HOST);
+  const listenPort =
+    process.env.API_PORT && process.env.API_PORT.trim().length > 0
+      ? env.API_PORT
+      : Number(process.env.PORT) || env.API_PORT;
+
+  await app.listen(listenPort, env.API_HOST);
   nestLogger.log(
-    `API listening on http://${env.API_HOST}:${env.API_PORT}/api/v1 (Swagger: /api/v1/docs)`,
+    `API listening on http://${env.API_HOST}:${listenPort}/api/v1 (Swagger: /api/v1/docs)`,
     'Bootstrap',
   );
 }

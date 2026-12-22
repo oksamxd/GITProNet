@@ -20,6 +20,13 @@ export function configureApiApp(app: INestApplication, options: AppSetupOptions 
       (process.env.LOG_LEVEL as 'debug' | 'info' | 'warn' | 'error') || 'info',
     );
 
+  const httpAdapter = app.getHttpAdapter?.();
+  const httpInstance = httpAdapter?.getInstance?.() as
+    { set?: (setting: string, val: unknown) => void } | undefined;
+  if (httpInstance && typeof httpInstance.set === 'function') {
+    httpInstance.set('trust proxy', 1);
+  }
+
   app.use(helmet());
   app.use(cookieParser());
 

@@ -60,10 +60,17 @@ describe('Environment configuration validation', () => {
     expect(() => parseWorkerEnv({})).toThrow(/DATABASE_URL/);
   });
 
-  it('parses valid Web env with defaults', () => {
+  it('parses valid Web env with defaults and root-relative proxy paths', () => {
     const parsed = parseWebEnv({});
     expect(parsed.NEXT_PUBLIC_API_BASE_URL).toBe('http://localhost:4000/api/v1');
     expect(parsed.NEXT_PUBLIC_DEFAULT_COUNTRY_CODE).toBe('IN');
+
+    const proxied = parseWebEnv({ NEXT_PUBLIC_API_BASE_URL: '/api/v1' });
+    expect(proxied.NEXT_PUBLIC_API_BASE_URL).toBe('/api/v1');
+
+    expect(() => parseWebEnv({ NEXT_PUBLIC_API_BASE_URL: 'not-a-url' })).toThrow(
+      /NEXT_PUBLIC_API_BASE_URL/,
+    );
   });
 
   it('validates CORS, COOKIE_SECURE, and COOKIE_DOMAIN topology consistency (SEC-05)', () => {
