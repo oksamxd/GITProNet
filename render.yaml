@@ -117,8 +117,5 @@ services:
         value: /api/v1
       - key: NEXT_PUBLIC_DEFAULT_COUNTRY_CODE
         value: IN
-      - key: API_INTERNAL_HOST
-        fromService:
-          type: web
-          name: gitpronet-api
-          property: host
+      - key: API_INTERNAL_URL
+        value: https://gitpronet-api.onrender.com
