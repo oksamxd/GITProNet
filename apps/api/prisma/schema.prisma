@@ -1,0 +1,2435 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Phase 1 Infrastructure Model (Preserved)
+// ============================================================================
+
+model WorkerHeartbeat {
+  id              String   @id
+  status          String
+  lastHeartbeatAt DateTime
+  metadata        Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("worker_heartbeats")
+}
+
+// ============================================================================
+// Enumerations
+// ============================================================================
+
+enum ContactType {
+  EMAIL
+  PHONE
+}
+
+enum ContactOwnershipEventType {
+  CLAIMED
+  VERIFIED
+  TRANSFERRED
+  RELEASED
+}
+
+enum CountryStatus {
+  PLANNED
+  ACTIVE
+  INACTIVE
+}
+
+enum LocationLevel {
+  COUNTRY
+  STATE
+  DISTRICT
+  TALUK
+  VILLAGE_TOWN
+  WARD
+}
+
+enum ChapterStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum CoordinatorAssignmentStatus {
+  ACTIVE
+  ENDED
+  SUSPENDED
+  TRANSFERRED
+}
+
+enum SystemRoleCode {
+  MEMBER
+  STUDENT
+  SPONSOR
+  LOCAL_COORDINATOR
+  COUNTRY_ADMIN
+  FINANCE_OFFICER
+  FINANCE_APPROVER
+  GLOBAL_ADMIN
+}
+
+enum RoleAssignmentStatus {
+  PENDING
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum MembershipType {
+  PROFESSIONAL
+  STUDENT
+}
+
+enum ProfessionalGroup {
+  TECHNOLOGY_AND_AI
+  DATA_AND_MANAGEMENT
+  JANMITRA_SUPPORT
+}
+
+enum RegistrationStatus {
+  DRAFT
+  SUBMITTED
+  NEEDS_CORRECTION
+  VERIFIED
+  SUSPENDED
+  CLOSED
+}
+
+enum FundingStatus {
+  UNFUNDED
+  PENDING_PAYMENT
+  AWAITING_SPONSORSHIP
+  SELF_FUNDED
+  SPONSORED
+  REFUNDED
+  REVERSED
+}
+
+enum EntitlementPurpose {
+  MEMBERSHIP_ENROLLMENT
+  MEMBERSHIP_RENEWAL
+  COOPERATIVE_HANDOFF
+}
+
+enum EntitlementStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum MembershipReviewType {
+  VERIFICATION
+  CORRECTION_REQUEST
+  DUPLICATE_CHECK
+  ELIGIBILITY
+}
+
+enum ReviewDecision {
+  PENDING
+  APPROVED
+  NEEDS_CORRECTION
+  REJECTED
+}
+
+enum RegistrationApplicationStatus {
+  DRAFT
+  IN_PROGRESS
+  PENDING_SUBMISSION
+  SUBMITTED
+  UNDER_REVIEW
+  NEEDS_CORRECTION
+  APPROVED
+  REJECTED
+  WITHDRAWN
+  EXPIRED
+}
+
+enum RegistrationDocumentUploadStatus {
+  PENDING_UPLOAD
+  UPLOADED
+  SUPERSEDED
+  DELETED
+}
+
+enum RegistrationDocumentScanStatus {
+  PENDING_SCAN
+  SCANNING
+  CLEAN
+  INFECTED
+  SCAN_FAILED
+}
+
+enum RegistrationReviewDecision {
+  PENDING
+  APPROVED
+  NEEDS_CORRECTION
+  REJECTED
+}
+
+enum FinancialPurpose {
+  MEMBERSHIP_CONTRIBUTION
+  SPONSORSHIP_FUND
+  COOPERATIVE_SHARE_CAPITAL
+}
+
+enum RenewalFrequency {
+  ONE_TIME
+  ANNUAL
+  BIENNIAL
+  CUSTOM
+}
+
+enum ApprovalStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  RETIRED
+}
+
+enum PolicyStatus {
+  DRAFT
+  ACTIVE
+  SUPERSEDED
+}
+
+enum TermsType {
+  MEMBERSHIP_TERMS
+  PRIVACY_NOTICE
+  SPONSORSHIP_RULES
+}
+
+enum ConsentScope {
+  MEMBERSHIP_TERMS
+  PRIVACY_POLICY
+  INCLUSION_REPORTING
+  EMAIL_CAMPAIGN
+  SMS_CAMPAIGN
+  IN_APP_CAMPAIGN
+}
+
+enum InclusionCategoryType {
+  GENDER
+  COMMUNITY_CATEGORY
+  COMMUNITY_SUBGROUP
+}
+
+enum SponsorType {
+  INDIVIDUAL
+  ORGANIZATION
+}
+
+enum SponsorshipRestrictionType {
+  OPEN
+  LOCAL_MEMBERS
+  COUNTRY_COMMUNITY
+  LOCALITY_COMMUNITY
+}
+
+enum PaymentOrderStatus {
+  CREATED
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  CAPTURED
+  SETTLED
+  PARTIALLY_REFUNDED
+  REFUNDED
+  REVERSED
+}
+
+enum ReconciliationStatus {
+  UNRECONCILED
+  MATCHED
+  EXCEPTION
+  RESOLVED
+}
+
+enum RefundStatus {
+  REQUESTED
+  APPROVED
+  PROCESSED
+  FAILED
+  REJECTED
+}
+
+enum DisputeStatus {
+  OPEN
+  EVIDENCE_SUBMITTED
+  WON
+  LOST
+  CLOSED
+}
+
+enum FinancialAccountType {
+  ASSET
+  LIABILITY
+  REVENUE
+  EXPENSE
+  EQUITY
+}
+
+enum JournalEntrySide {
+  DEBIT
+  CREDIT
+}
+
+enum ReconciliationRecordStatus {
+  MATCHED
+  VARIANCE
+  MISSING_IN_LEDGER
+  MISSING_IN_PROVIDER
+  RESOLVED
+}
+
+enum FundingSourceType {
+  SELF_PAYMENT
+  SPONSORSHIP
+}
+
+enum FundingCommitmentStatus {
+  LIVE
+  REVERSED
+  REFUNDED
+  CANCELLED
+}
+
+enum AllocationBatchStatus {
+  PREVIEW
+  CONFIRMED
+  PARTIALLY_ALLOCATED
+  CANCELLED
+}
+
+enum AllocationReservationStatus {
+  RESERVED
+  CONSUMED
+  EXPIRED
+  RELEASED
+}
+
+enum FundingAllocationStatus {
+  ACTIVE
+  REVERSED
+}
+
+enum AdvisoryBoardStatus {
+  DRAFT
+  ACTIVE
+  DISSOLVED
+}
+
+enum AdvisorySeatStatus {
+  VACANT
+  OCCUPIED
+  SUSPENDED
+}
+
+enum NominationStatus {
+  DRAFT
+  SUBMITTED
+  CONSENT_PENDING
+  UNDER_REVIEW
+  SELECTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum EligibilityStatus {
+  PENDING
+  ELIGIBLE
+  INELIGIBLE
+}
+
+enum SelectionDecision {
+  PENDING
+  SELECTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum AppointmentStatus {
+  ACTIVE
+  EXPIRED
+  RESIGNED
+  REVOKED
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+}
+
+enum NotificationCategory {
+  TRANSACTIONAL
+  CAMPAIGN
+  ANNOUNCEMENT
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  DELIVERED
+  FAILED
+  SKIPPED_NO_CONSENT
+}
+
+enum AnnouncementStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SupportCaseStatus {
+  OPEN
+  ASSIGNED
+  WAITING_FOR_MEMBER
+  WAITING_FOR_FINANCE
+  RESOLVED
+  REOPENED
+  CLOSED
+}
+
+enum CaseCommentVisibility {
+  PUBLIC_REQUESTER
+  INTERNAL_STAFF
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  FAILED
+  DEAD_LETTER
+}
+
+enum BackgroundJobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  DEAD_LETTER
+}
+
+enum WebhookStatus {
+  RECEIVED
+  PROCESSING
+  PROCESSED
+  FAILED
+  DEAD_LETTER
+}
+
+enum ImportExportStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  EXPIRED
+}
+
+// ============================================================================
+// A. Global Identity
+// ============================================================================
+
+model Person {
+  id            String   @id @default(uuid()) @db.Uuid
+  legalName     String?
+  preferredName String?
+  primaryLocale String?  @db.VarChar(16)
+  status        String   @default("ACTIVE") @db.VarChar(32)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  contacts                   Contact[]
+  authIdentities             AuthIdentity[]
+  authSessions               AuthSession[]
+  contactOwnershipHistories  ContactOwnershipHistory[] @relation("ContactHistoryOwner")
+  previousContactOwnerships  ContactOwnershipHistory[] @relation("ContactHistoryPreviousOwner")
+  memberships                Membership[]
+  sponsorProfiles            SponsorProfile[]
+  roleAssignments            RoleAssignment[]          @relation("PersonRoleAssignments")
+  grantedRoleAssignments     RoleAssignment[]          @relation("GrantedByRoleAssignments")
+  coordinatorAssignments     CoordinatorAssignment[]   @relation("PersonCoordinatorAssignments")
+  assignedCoordinators       CoordinatorAssignment[]   @relation("AssignedByCoordinators")
+  approvedCountryConfigs     CountryConfiguration[]
+  approvedFeeSchedules       FeeSchedule[]
+  termsAcceptances           TermsAcceptance[]
+  consentEvents              ConsentEvent[]
+  membershipReviews          MembershipReview[]
+  membershipHistories        MembershipHistory[]
+  paymentOrders              PaymentOrder[]
+  issuedReceipts             Receipt[]
+  requestedRefunds           Refund[]                  @relation("RefundRequester")
+  approvedRefunds            Refund[]                  @relation("RefundApprover")
+  createdJournals            Journal[]
+  reconciledRecords          ReconciliationRecord[]
+  initiatedAllocationBatches AllocationBatch[]         @relation("BatchInitiator")
+  approvedAllocationBatches  AllocationBatch[]         @relation("BatchApprover")
+  reversedAllocations        FundingAllocation[]
+  allocationReviews          AllocationReview[]
+  nominationsReceived        Nomination[]              @relation("NomineePerson")
+  nominationsSubmitted       Nomination[]              @relation("NominatorPerson")
+  candidateConsents          CandidateConsent[]
+  appointmentsReceived       Appointment[]             @relation("AppointeePerson")
+  appointmentsGranted        Appointment[]             @relation("AppointedByPerson")
+  notifications              Notification[]
+  notificationPreferences    NotificationPreference[]
+  createdAnnouncements       Announcement[]
+  requestedCases             SupportCase[]             @relation("CaseRequester")
+  assignedCases              SupportCase[]             @relation("CaseAssignee")
+  caseEvents                 CaseEvent[]
+  caseComments               CaseComment[]
+  uploadedAttachments        Attachment[]
+  auditEvents                AuditEvent[]
+  importJobs                 ImportJob[]
+  exportJobs                 ExportJob[]
+  registrationApplications   RegistrationApplication[] @relation("ApplicantPerson")
+  reviewedRegistrations      RegistrationApplication[] @relation("RegistrationReviewerPerson")
+  registrationDocuments      RegistrationDocument[]
+  registrationConsents       RegistrationConsent[]
+  registrationStatusChanges  RegistrationStatusHistory[]
+  registrationReviews        RegistrationReview[]
+  contactVerifications       RegistrationContactVerification[]
+  memberProfilePhotos        MemberProfilePhoto[]
+
+  @@map("persons")
+}
+
+model Contact {
+  id              String      @id @default(uuid()) @db.Uuid
+  personId        String      @map("person_id") @db.Uuid
+  contactType     ContactType @map("contact_type")
+  valueNormalized String      @map("value_normalized") @db.VarChar(255)
+  isPrimary       Boolean     @default(false) @map("is_primary")
+  verifiedAt      DateTime?   @map("verified_at") @db.Timestamptz(6)
+  releasedAt      DateTime?   @map("released_at") @db.Timestamptz(6)
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  person           Person                    @relation(fields: [personId], references: [id], onDelete: Restrict)
+  ownershipHistory ContactOwnershipHistory[]
+
+  @@index([personId])
+  @@index([contactType, valueNormalized])
+  @@map("contacts")
+}
+
+model AuthIdentity {
+  id              String    @id @default(uuid()) @db.Uuid
+  personId        String    @map("person_id") @db.Uuid
+  issuer          String    @db.VarChar(512)
+  subject         String    @db.VarChar(255)
+  providerType    String    @default("OIDC") @map("provider_type") @db.VarChar(32)
+  lastVerifiedAt  DateTime? @map("last_verified_at") @db.Timestamptz(6)
+  revokedAt       DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  person       Person        @relation(fields: [personId], references: [id], onDelete: Restrict)
+  authSessions AuthSession[]
+
+  @@unique([issuer, subject])
+  @@index([personId])
+  @@map("auth_identities")
+}
+
+model AuthSession {
+  id                   String    @id @default(uuid()) @db.Uuid
+  personId             String    @map("person_id") @db.Uuid
+  authIdentityId       String    @map("auth_identity_id") @db.Uuid
+  tokenHash            String    @unique @map("token_hash") @db.VarChar(128)
+  csrfTokenHash        String    @map("csrf_token_hash") @db.VarChar(128)
+  activeCountryId      String?   @map("active_country_id") @db.Uuid
+  userAgentHash        String?   @map("user_agent_hash") @db.VarChar(128)
+  ipHash               String?   @map("ip_hash") @db.VarChar(128)
+  rotatedFromSessionId String?   @map("rotated_from_session_id") @db.Uuid
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastActiveAt         DateTime  @default(now()) @map("last_active_at") @db.Timestamptz(6)
+  expiresAt            DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt            DateTime? @map("revoked_at") @db.Timestamptz(6)
+  revocationReason     String?   @map("revocation_reason") @db.VarChar(128)
+
+  person        Person       @relation(fields: [personId], references: [id], onDelete: Restrict)
+  authIdentity  AuthIdentity @relation(fields: [authIdentityId], references: [id], onDelete: Restrict)
+  activeCountry Country?     @relation(fields: [activeCountryId], references: [id], onDelete: Restrict)
+
+  @@index([personId, revokedAt, expiresAt])
+  @@index([authIdentityId])
+  @@index([activeCountryId])
+  @@map("auth_sessions")
+}
+
+model OidcAuthTransaction {
+  id                    String    @id @default(uuid()) @db.Uuid
+  stateHash             String    @unique @map("state_hash") @db.VarChar(128)
+  nonceHash             String    @map("nonce_hash") @db.VarChar(128)
+  codeVerifierEncrypted String    @map("code_verifier_encrypted")
+  browserBindingHash    String    @map("browser_binding_hash") @db.VarChar(128)
+  issuer                String    @db.VarChar(512)
+  redirectUri           String    @map("redirect_uri") @db.VarChar(512)
+  returnTo              String?   @map("return_to") @db.VarChar(500)
+  expiresAt             DateTime  @map("expires_at") @db.Timestamptz(6)
+  consumedAt            DateTime? @map("consumed_at") @db.Timestamptz(6)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([expiresAt, consumedAt])
+  @@map("oidc_auth_transactions")
+}
+
+model ContactOwnershipHistory {
+  id               String                    @id @default(uuid()) @db.Uuid
+  contactId        String                    @map("contact_id") @db.Uuid
+  personId         String                    @map("person_id") @db.Uuid
+  previousPersonId String?                   @map("previous_person_id") @db.Uuid
+  eventType        ContactOwnershipEventType @map("event_type")
+  reason           String?
+  recordedAt       DateTime                  @default(now()) @map("recorded_at") @db.Timestamptz(6)
+
+  contact        Contact @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  person         Person  @relation("ContactHistoryOwner", fields: [personId], references: [id], onDelete: Restrict)
+  previousPerson Person? @relation("ContactHistoryPreviousOwner", fields: [previousPersonId], references: [id], onDelete: Restrict)
+
+  @@index([contactId, recordedAt])
+  @@index([personId])
+  @@map("contact_ownership_history")
+}
+
+// ============================================================================
+// B. Country Management
+// ============================================================================
+
+model Country {
+  id                 String        @id @default(uuid()) @db.Uuid
+  code               String        @unique @db.VarChar(2)
+  name               String        @db.VarChar(120)
+  currencyCode       String        @map("currency_code") @db.VarChar(3)
+  timezone           String        @db.VarChar(64)
+  supportedLanguages String[]      @map("supported_languages")
+  status             CountryStatus @default(PLANNED)
+  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  domains                 CountryDomain[]
+  authSessions            AuthSession[]
+  configurations          CountryConfiguration[]
+  countryPolicyVersions   CountryPolicyVersion[]
+  locations               Location[]
+  chapters                Chapter[]
+  coordinatorAssignments  CoordinatorAssignment[]
+  roleAssignments         RoleAssignment[]
+  rolePermissions         RolePermission[]
+  memberships             Membership[]
+  policyVersions          PolicyVersion[]
+  membershipTerms         MembershipTerms[]
+  termsAcceptances        TermsAcceptance[]
+  consentEvents           ConsentEvent[]
+  feeSchedules            FeeSchedule[]
+  inclusionCategories     InclusionCategory[]
+  inclusionDeclarations   InclusionDeclaration[]
+  sponsorProfiles         SponsorProfile[]
+  sponsorshipCampaigns    SponsorshipCampaign[]
+  sponsorshipBlocks       SponsorshipBlock[]
+  paymentOrders           PaymentOrder[]
+  payments                Payment[]
+  financialAccounts       FinancialAccount[]
+  journals                Journal[]
+  reconciliationRecords   ReconciliationRecord[]
+  allocationBatches       AllocationBatch[]
+  fundingCommitments      FundingCommitment[]
+  fundingAllocations      FundingAllocation[]
+  advisoryBoards          AdvisoryBoard[]
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
+  announcements           Announcement[]
+  supportCases            SupportCase[]
+  auditEvents             AuditEvent[]
+  importJobs                       ImportJob[]
+  exportJobs                       ExportJob[]
+  registrationApplications         RegistrationApplication[]
+  memberProfilePhotos              MemberProfilePhoto[]
+
+  @@map("countries")
+}
+
+model CountryDomain {
+  id        String   @id @default(uuid()) @db.Uuid
+  countryId String   @map("country_id") @db.Uuid
+  hostname  String   @unique @db.VarChar(255)
+  isPrimary Boolean  @default(false) @map("is_primary")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  country Country @relation(fields: [countryId], references: [id], onDelete: Restrict)
+
+  @@index([countryId])
+  @@map("country_domains")
+}
+
+model CountryConfiguration {
+  id                 String    @id @default(uuid()) @db.Uuid
+  countryId          String    @map("country_id") @db.Uuid
+  versionNumber      Int       @map("version_number")
+  isCurrent          Boolean   @default(false) @map("is_current")
+  membershipConfig   Json      @map("membership_config")
+  campaignConfig     Json      @map("campaign_config")
+  effectiveFrom      DateTime  @map("effective_from") @db.Timestamptz(6)
+  effectiveTo        DateTime? @map("effective_to") @db.Timestamptz(6)
+  approvedByPersonId String?   @map("approved_by_person_id") @db.Uuid
+  approvedAt         DateTime? @map("approved_at") @db.Timestamptz(6)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  country          Country @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  approvedByPerson Person? @relation(fields: [approvedByPersonId], references: [id], onDelete: Restrict)
+  registrationApplications RegistrationApplication[]
+  registrationSnapshots    RegistrationRequirementSnapshot[]
+
+  @@unique([countryId, versionNumber])
+  @@index([countryId, isCurrent])
+  @@map("country_configurations")
+}
+
+model CountryPolicyVersion {
+  id              String    @id @default(uuid()) @db.Uuid
+  countryId       String    @map("country_id") @db.Uuid
+  policyVersionId String    @map("policy_version_id") @db.Uuid
+  isActive        Boolean   @default(true) @map("is_active")
+  activatedAt     DateTime  @default(now()) @map("activated_at") @db.Timestamptz(6)
+  deactivatedAt   DateTime? @map("deactivated_at") @db.Timestamptz(6)
+
+  country       Country       @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  policyVersion PolicyVersion @relation(fields: [countryId, policyVersionId], references: [countryId, id], onDelete: Restrict)
+
+  @@unique([countryId, policyVersionId])
+  @@index([countryId, isActive])
+  @@map("country_policy_versions")
+}
+
+// ============================================================================
+// C. Geographic Location Management
+// ============================================================================
+
+model Location {
+  id        String        @id @default(uuid()) @db.Uuid
+  countryId String        @map("country_id") @db.Uuid
+  parentId  String?       @map("parent_id") @db.Uuid
+  level     LocationLevel
+  code      String        @db.VarChar(64)
+  name      String        @db.VarChar(180)
+  isActive  Boolean       @default(true) @map("is_active")
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country                Country                 @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  parent                 Location?               @relation("LocationHierarchy", fields: [countryId, parentId], references: [countryId, id], onDelete: Restrict)
+  children               Location[]              @relation("LocationHierarchy")
+  ancestorClosures       LocationClosure[]       @relation("ClosureAncestor")
+  descendantClosures     LocationClosure[]       @relation("ClosureDescendant")
+  chapterScopes          ChapterScope[]
+  coordinatorAssignments CoordinatorAssignment[]
+  roleAssignments        RoleAssignment[]
+  membershipProfiles     MembershipProfile[]
+  sponsorshipRestrictions SponsorshipRestriction[]
+  sponsorshipPreferences  SponsorshipPreference[]
+  advisoryBoards           AdvisoryBoard[]
+  announcementAudiences    AnnouncementAudience[]
+  registrationApplications RegistrationApplication[]
+
+  @@unique([countryId, id])
+  @@unique([countryId, level, code])
+  @@index([countryId, parentId])
+  @@index([countryId, level])
+  @@map("locations")
+}
+
+model LocationClosure {
+  countryId    String @map("country_id") @db.Uuid
+  ancestorId   String @map("ancestor_id") @db.Uuid
+  descendantId String @map("descendant_id") @db.Uuid
+  depth        Int
+
+  ancestor   Location @relation("ClosureAncestor", fields: [countryId, ancestorId], references: [countryId, id], onDelete: Cascade)
+  descendant Location @relation("ClosureDescendant", fields: [countryId, descendantId], references: [countryId, id], onDelete: Cascade)
+
+  @@id([ancestorId, descendantId])
+  @@index([countryId, ancestorId, depth])
+  @@index([countryId, descendantId, depth])
+  @@map("location_closures")
+}
+
+model Chapter {
+  id        String        @id @default(uuid()) @db.Uuid
+  countryId String        @map("country_id") @db.Uuid
+  code      String        @db.VarChar(64)
+  name      String        @db.VarChar(180)
+  status    ChapterStatus @default(ACTIVE)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country                Country                 @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  scopes                 ChapterScope[]
+  coordinatorAssignments CoordinatorAssignment[]
+  roleAssignments        RoleAssignment[]
+  advisoryBoards           AdvisoryBoard[]
+  announcementAudiences    AnnouncementAudience[]
+
+  @@unique([countryId, id])
+  @@unique([countryId, code])
+  @@index([countryId, status])
+  @@map("chapters")
+}
+
+model ChapterScope {
+  id         String   @id @default(uuid()) @db.Uuid
+  countryId  String   @map("country_id") @db.Uuid
+  chapterId  String   @map("chapter_id") @db.Uuid
+  locationId String   @map("location_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  chapter  Chapter  @relation(fields: [countryId, chapterId], references: [countryId, id], onDelete: Restrict)
+  location Location @relation(fields: [countryId, locationId], references: [countryId, id], onDelete: Restrict)
+
+  @@unique([chapterId, locationId])
+  @@index([countryId, locationId])
+  @@map("chapter_scopes")
+}
+
+model CoordinatorAssignment {
+  id                     String                      @id @default(uuid()) @db.Uuid
+  countryId              String                      @map("country_id") @db.Uuid
+  personId               String                      @map("person_id") @db.Uuid
+  chapterId              String?                     @map("chapter_id") @db.Uuid
+  locationId             String?                     @map("location_id") @db.Uuid
+  assignedByPersonId     String                      @map("assigned_by_person_id") @db.Uuid
+  handoverToAssignmentId String?                     @map("handover_to_assignment_id") @db.Uuid
+  status                 CoordinatorAssignmentStatus @default(ACTIVE)
+  reason                 String
+  startDate              DateTime                    @map("start_date") @db.Timestamptz(6)
+  endDate                DateTime?                   @map("end_date") @db.Timestamptz(6)
+  createdAt              DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country        Country                @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  person         Person                 @relation("PersonCoordinatorAssignments", fields: [personId], references: [id], onDelete: Restrict)
+  assignedBy     Person                 @relation("AssignedByCoordinators", fields: [assignedByPersonId], references: [id], onDelete: Restrict)
+  chapter        Chapter?               @relation(fields: [countryId, chapterId], references: [countryId, id], onDelete: Restrict)
+  location       Location?              @relation(fields: [countryId, locationId], references: [countryId, id], onDelete: Restrict)
+  handoverTarget CoordinatorAssignment? @relation("CoordinatorHandover", fields: [handoverToAssignmentId], references: [id], onDelete: Restrict)
+  handedOverFrom CoordinatorAssignment[] @relation("CoordinatorHandover")
+
+  @@index([countryId, personId, status])
+  @@index([countryId, locationId, status])
+  @@index([countryId, chapterId, status])
+  @@map("coordinator_assignments")
+}
+
+// ============================================================================
+// D. Roles and Permissions
+// ============================================================================
+
+model PermissionDefinition {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(120)
+  name        String   @db.VarChar(160)
+  description String?
+  category    String   @db.VarChar(64)
+  isSensitive Boolean  @default(false) @map("is_sensitive")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  rolePermissions RolePermission[]
+
+  @@map("permission_definitions")
+}
+
+model RolePermission {
+  id           String         @id @default(uuid()) @db.Uuid
+  roleCode     SystemRoleCode @map("role_code")
+  permissionId String         @map("permission_id") @db.Uuid
+  countryId    String?        @map("country_id") @db.Uuid
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  permission PermissionDefinition @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+  country    Country?             @relation(fields: [countryId], references: [id], onDelete: Restrict)
+
+  @@unique([roleCode, permissionId, countryId])
+  @@index([countryId, roleCode])
+  @@map("role_permissions")
+}
+
+model RoleAssignment {
+  id                String               @id @default(uuid()) @db.Uuid
+  personId          String               @map("person_id") @db.Uuid
+  roleCode          SystemRoleCode       @map("role_code")
+  countryId         String?              @map("country_id") @db.Uuid
+  locationId        String?              @map("location_id") @db.Uuid
+  chapterId         String?              @map("chapter_id") @db.Uuid
+  grantedByPersonId String               @map("granted_by_person_id") @db.Uuid
+  reason            String
+  startDate         DateTime             @map("start_date") @db.Timestamptz(6)
+  endDate           DateTime?            @map("end_date") @db.Timestamptz(6)
+  status            RoleAssignmentStatus @default(ACTIVE)
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  person    Person    @relation("PersonRoleAssignments", fields: [personId], references: [id], onDelete: Restrict)
+  grantedBy Person    @relation("GrantedByRoleAssignments", fields: [grantedByPersonId], references: [id], onDelete: Restrict)
+  country   Country?  @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  location  Location? @relation(fields: [countryId, locationId], references: [countryId, id], onDelete: Restrict)
+  chapter   Chapter?  @relation(fields: [countryId, chapterId], references: [countryId, id], onDelete: Restrict)
+
+  @@index([personId, status])
+  @@index([countryId, roleCode, status])
+  @@index([countryId, locationId])
+  @@map("role_assignments")
+}
+
+// ============================================================================
+// E. Membership Management
+// ============================================================================
+
+model Membership {
+  id                 String             @id @default(uuid()) @db.Uuid
+  personId           String             @map("person_id") @db.Uuid
+  countryId          String             @map("country_id") @db.Uuid
+  membershipType     MembershipType     @map("membership_type")
+  registrationStatus RegistrationStatus @default(DRAFT) @map("registration_status")
+  fundingStatus      FundingStatus      @default(UNFUNDED) @map("funding_status")
+  version            Int                @default(1)
+  draftPayload       Json?              @map("draft_payload")
+  submittedAt        DateTime?          @map("submitted_at") @db.Timestamptz(6)
+  verifiedAt         DateTime?          @map("verified_at") @db.Timestamptz(6)
+  activatedAt        DateTime?          @map("activated_at") @db.Timestamptz(6)
+  closedAt           DateTime?          @map("closed_at") @db.Timestamptz(6)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  person               Person                  @relation(fields: [personId], references: [id], onDelete: Restrict)
+  country              Country                 @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  identifier           MembershipIdentifier?
+  profiles             MembershipProfile[]
+  entitlements         MembershipEntitlement[]
+  reviews              MembershipReview[]
+  history              MembershipHistory[]
+  termsAcceptances     TermsAcceptance[]
+  inclusionDeclaration InclusionDeclaration?
+  supportCases         SupportCase[]
+  approvedFromRegistration RegistrationApplication? @relation("ApprovedMembershipRegistration")
+  profilePhotos            MemberProfilePhoto[]
+
+  @@unique([personId, countryId])
+  @@unique([countryId, id])
+  @@index([countryId, registrationStatus])
+  @@index([countryId, fundingStatus])
+  @@index([countryId, membershipType])
+  @@map("memberships")
+}
+
+model MembershipIdentifier {
+  id              String   @id @default(uuid()) @db.Uuid
+  membershipId    String   @unique @map("membership_id") @db.Uuid
+  countryId       String   @map("country_id") @db.Uuid
+  identifierValue String   @unique @map("identifier_value") @db.VarChar(64)
+  issuedAt        DateTime @default(now()) @map("issued_at") @db.Timestamptz(6)
+
+  membership Membership @relation(fields: [countryId, membershipId], references: [countryId, id], onDelete: Restrict)
+
+  @@unique([countryId, membershipId])
+  @@index([countryId])
+  @@map("membership_identifiers")
+}
+
+model MembershipProfile {
+  id                 String             @id @default(uuid()) @db.Uuid
+  membershipId       String             @map("membership_id") @db.Uuid
+  countryId          String             @map("country_id") @db.Uuid
+  version            Int                @default(1)
+  isCurrent          Boolean            @default(true) @map("is_current")
+  fullName           String             @map("full_name") @db.VarChar(200)
+  preferredLanguage  String             @map("preferred_language") @db.VarChar(16)
+  primaryLocationId  String?            @map("primary_location_id") @db.Uuid
+  pincode            String?            @db.VarChar(20)
+  professionalGroup  ProfessionalGroup? @map("professional_group")
+  skills             String[]
+  experienceYears    Int?               @map("experience_years")
+  availabilityStatus String?            @map("availability_status") @db.VarChar(64)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  membership      Membership @relation(fields: [countryId, membershipId], references: [countryId, id], onDelete: Restrict)
+  primaryLocation Location?  @relation(fields: [countryId, primaryLocationId], references: [countryId, id], onDelete: Restrict)
+
+  @@unique([membershipId, version])
+  @@index([countryId, isCurrent])
+  @@index([countryId, primaryLocationId])
+  @@index([countryId, professionalGroup])
+  @@map("membership_profiles")
+}
+
+model MembershipEntitlement {
+  id                String             @id @default(uuid()) @db.Uuid
+  membershipId      String             @map("membership_id") @db.Uuid
+  countryId         String             @map("country_id") @db.Uuid
+  purpose           EntitlementPurpose
+  periodStart       DateTime           @map("period_start") @db.Timestamptz(6)
+  periodEnd         DateTime           @map("period_end") @db.Timestamptz(6)
+  entitlementStatus EntitlementStatus  @default(PENDING) @map("entitlement_status")
+  fundingStatus     FundingStatus      @default(UNFUNDED) @map("funding_status")
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  membership             Membership              @relation(fields: [countryId, membershipId], references: [countryId, id], onDelete: Restrict)
+  paymentOrders          PaymentOrder[]
+  fundingCommitments     FundingCommitment[]
+  allocationReservations AllocationReservation[]
+  fundingAllocations     FundingAllocation[]
+
+  @@unique([countryId, id])
+  @@unique([membershipId, purpose, periodStart, periodEnd])
+  @@index([countryId, fundingStatus])
+  @@index([countryId, entitlementStatus])
+  @@map("membership_entitlements")
+}
+
+model MembershipReview {
+  id               String               @id @default(uuid()) @db.Uuid
+  membershipId     String               @map("membership_id") @db.Uuid
+  countryId        String               @map("country_id") @db.Uuid
+  reviewerPersonId String?              @map("reviewer_person_id") @db.Uuid
+  reviewType       MembershipReviewType @map("review_type")
+  decision         ReviewDecision       @default(PENDING)
+  blocking         Boolean              @default(true)
+  notes            String?
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  resolvedAt       DateTime?            @map("resolved_at") @db.Timestamptz(6)
+
+  membership  Membership   @relation(fields: [countryId, membershipId], references: [countryId, id], onDelete: Restrict)
+  reviewer    Person?      @relation(fields: [reviewerPersonId], references: [id], onDelete: Restrict)
+  attachments Attachment[]
+
+  @@unique([countryId, id])
+  @@index([countryId, membershipId, decision])
+  @@map("membership_reviews")
+}
+
+model MembershipHistory {
+  id                         String              @id @default(uuid()) @db.Uuid
+  membershipId               String              @map("membership_id") @db.Uuid
+  countryId                  String              @map("country_id") @db.Uuid
+  version                    Int
+  previousRegistrationStatus RegistrationStatus? @map("previous_registration_status")
+  newRegistrationStatus      RegistrationStatus  @map("new_registration_status")
+  previousFundingStatus      FundingStatus?      @map("previous_funding_status")
+  newFundingStatus           FundingStatus       @map("new_funding_status")
+  changedByPersonId          String?             @map("changed_by_person_id") @db.Uuid
+  reason                     String?
+  snapshot                   Json
+  createdAt                  DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  membership Membership @relation(fields: [countryId, membershipId], references: [countryId, id], onDelete: Restrict)
+  changedBy  Person?    @relation(fields: [changedByPersonId], references: [id], onDelete: Restrict)
+
+  @@index([countryId, membershipId, version])
+  @@map("membership_history")
+}
+
+// ============================================================================
+// F. Fees and Policy Management
+// ============================================================================
+
+model PolicyVersion {
+  id            String       @id @default(uuid()) @db.Uuid
+  countryId     String       @map("country_id") @db.Uuid
+  code          String       @db.VarChar(64)
+  versionNumber Int          @map("version_number")
+  title         String       @db.VarChar(200)
+  contentHash   String       @map("content_hash") @db.VarChar(128)
+  status        PolicyStatus @default(DRAFT)
+  effectiveFrom DateTime     @map("effective_from") @db.Timestamptz(6)
+  effectiveTo   DateTime?    @map("effective_to") @db.Timestamptz(6)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  country               Country                @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  countryPolicyVersions CountryPolicyVersion[]
+  membershipTerms       MembershipTerms[]
+  consentEvents         ConsentEvent[]
+  feeSchedules          FeeSchedule[]
+  sponsorshipBlocks              SponsorshipBlock[]
+  allocationBatches              AllocationBatch[]
+  advisoryBoards                 AdvisoryBoard[]
+  registrationApplications       RegistrationApplication[]
+  registrationSnapshots          RegistrationRequirementSnapshot[]
+  registrationConsents           RegistrationConsent[]
+
+  @@unique([countryId, id])
+  @@unique([countryId, code, versionNumber])
+  @@index([countryId, status])
+  @@map("policy_versions")
+}
+
+model FeeSchedule {
+  id                 String           @id @default(uuid()) @db.Uuid
+  countryId          String           @map("country_id") @db.Uuid
+  membershipType     MembershipType   @map("membership_type")
+  purpose            FinancialPurpose
+  versionNumber      Int              @map("version_number")
+  amountMinor        BigInt           @map("amount_minor")
+  currencyCode       String           @map("currency_code") @db.VarChar(3)
+  renewalFrequency   RenewalFrequency @map("renewal_frequency")
+  approvalStatus     ApprovalStatus   @default(DRAFT) @map("approval_status")
+  effectiveFrom      DateTime         @map("effective_from") @db.Timestamptz(6)
+  effectiveTo        DateTime?        @map("effective_to") @db.Timestamptz(6)
+  policyVersionId    String?          @map("policy_version_id") @db.Uuid
+  approvedByPersonId String?          @map("approved_by_person_id") @db.Uuid
+  approvedAt         DateTime?        @map("approved_at") @db.Timestamptz(6)
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  country           Country            @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  policyVersion     PolicyVersion?     @relation(fields: [countryId, policyVersionId], references: [countryId, id], onDelete: Restrict)
+  approvedByPerson  Person?            @relation(fields: [approvedByPersonId], references: [id], onDelete: Restrict)
+  sponsorshipBlocks SponsorshipBlock[]
+
+  @@unique([countryId, id])
+  @@unique([countryId, membershipType, purpose, versionNumber])
+  @@index([countryId, membershipType, purpose, approvalStatus, effectiveFrom])
+  @@map("fee_schedules")
+}
+
+model MembershipTerms {
+  id              String    @id @default(uuid()) @db.Uuid
+  countryId       String    @map("country_id") @db.Uuid
+  policyVersionId String    @map("policy_version_id") @db.Uuid
+  termsType       TermsType @map("terms_type")
+  title           String    @db.VarChar(200)
+  bodyMarkdown    String    @map("body_markdown")
+  contentHash     String    @map("content_hash") @db.VarChar(128)
+  isActive        Boolean   @default(true) @map("is_active")
+  effectiveFrom   DateTime  @map("effective_from") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  country              Country               @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  policyVersion        PolicyVersion         @relation(fields: [countryId, policyVersionId], references: [countryId, id], onDelete: Restrict)
+  acceptances          TermsAcceptance[]
+  registrationConsents RegistrationConsent[]
+
+  @@unique([countryId, id])
+  @@index([countryId, termsType, isActive])
+  @@map("membership_terms")
+}
+
+model TermsAcceptance {
+  id                String   @id @default(uuid()) @db.Uuid
+  personId          String   @map("person_id") @db.Uuid
+  membershipId      String?  @map("membership_id") @db.Uuid
+  countryId         String   @map("country_id") @db.Uuid
+  membershipTermsId String   @map("membership_terms_id") @db.Uuid
+  ipHash            String?  @map("ip_hash") @db.VarChar(128)
+  userAgent         String?  @map("user_agent") @db.VarChar(512)
+  acceptedAt        DateTime @default(now()) @map("accepted_at") @db.Timestamptz(6)
+
+  person          Person          @relation(fields: [personId], references: [id], onDelete: Restrict)
+  country         Country         @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  membership           Membership?           @relation(fields: [countryId, membershipId], references: [countryId, id], onDelete: Restrict)
+  membershipTerms      MembershipTerms       @relation(fields: [countryId, membershipTermsId], references: [countryId, id], onDelete: Restrict)
+  registrationConsents RegistrationConsent[]
+
+  @@unique([personId, membershipTermsId])
+  @@index([countryId, membershipId])
+  @@map("terms_acceptances")
+}
+
+model ConsentEvent {
+  id              String       @id @default(uuid()) @db.Uuid
+  personId        String       @map("person_id") @db.Uuid
+  countryId       String       @map("country_id") @db.Uuid
+  consentScope    ConsentScope @map("consent_scope")
+  granted         Boolean
+  policyVersionId String?      @map("policy_version_id") @db.Uuid
+  source          String       @db.VarChar(64)
+  recordedAt      DateTime     @default(now()) @map("recorded_at") @db.Timestamptz(6)
+
+  person                  Person                   @relation(fields: [personId], references: [id], onDelete: Restrict)
+  country                 Country                  @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  policyVersion           PolicyVersion?           @relation(fields: [countryId, policyVersionId], references: [countryId, id], onDelete: Restrict)
+  inclusionDeclarations   InclusionDeclaration[]
+  notificationPreferences NotificationPreference[]
+  registrationConsents    RegistrationConsent[]
+
+  @@unique([countryId, id])
+  @@index([countryId, personId, consentScope, recordedAt])
+  @@map("consent_events")
+}
+
+// ============================================================================
+// G. Inclusion Information (Sensitive / Restricted)
+// ============================================================================
+
+model InclusionCategory {
+  id                 String                @id @default(uuid()) @db.Uuid
+  countryId          String                @map("country_id") @db.Uuid
+  categoryType       InclusionCategoryType @map("category_type")
+  code               String                @db.VarChar(64)
+  label              String                @db.VarChar(120)
+  parentCategoryCode String?               @map("parent_category_code") @db.VarChar(64)
+  isActive           Boolean               @default(true) @map("is_active")
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  country                 Country                 @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  genderDeclarations      InclusionDeclaration[]  @relation("DeclarationGender")
+  communityDeclarations   InclusionDeclaration[]  @relation("DeclarationCommunity")
+  subgroupDeclarations    InclusionDeclaration[]  @relation("DeclarationSubgroup")
+  sponsorshipRestrictions SponsorshipRestriction[]
+  sponsorshipPreferences  SponsorshipPreference[]
+
+  @@unique([countryId, id])
+  @@unique([countryId, categoryType, code])
+  @@index([countryId, categoryType, isActive])
+  @@map("inclusion_categories")
+}
+
+model InclusionDeclaration {
+  id                    String    @id @default(uuid()) @db.Uuid
+  membershipId          String    @unique @map("membership_id") @db.Uuid
+  countryId             String    @map("country_id") @db.Uuid
+  genderCategoryId      String?   @map("gender_category_id") @db.Uuid
+  communityCategoryId   String?   @map("community_category_id") @db.Uuid
+  communitySubgroupId   String?   @map("community_subgroup_id") @db.Uuid
+  consentEventId        String?   @map("consent_event_id") @db.Uuid
+  declaredAt            DateTime  @default(now()) @map("declared_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  withdrawnAt           DateTime? @map("withdrawn_at") @db.Timestamptz(6)
+
+  country           Country            @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  membership        Membership         @relation(fields: [countryId, membershipId], references: [countryId, id], onDelete: Restrict)
+  genderCategory    InclusionCategory? @relation("DeclarationGender", fields: [countryId, genderCategoryId], references: [countryId, id], onDelete: Restrict)
+  communityCategory InclusionCategory? @relation("DeclarationCommunity", fields: [countryId, communityCategoryId], references: [countryId, id], onDelete: Restrict)
+  communitySubgroup InclusionCategory? @relation("DeclarationSubgroup", fields: [countryId, communitySubgroupId], references: [countryId, id], onDelete: Restrict)
+  consentEvent      ConsentEvent?      @relation(fields: [countryId, consentEventId], references: [countryId, id], onDelete: Restrict)
+
+  @@unique([countryId, membershipId])
+  @@index([countryId])
+  @@index([countryId, communityCategoryId])
+  @@index([countryId, communitySubgroupId])
+  @@map("inclusion_declarations")
+}
+
+// ============================================================================
+// H. Sponsor Management
+// ============================================================================
+
+model SponsorProfile {
+  id               String      @id @default(uuid()) @db.Uuid
+  personId         String      @map("person_id") @db.Uuid
+  countryId        String      @map("country_id") @db.Uuid
+  sponsorType      SponsorType @map("sponsor_type")
+  displayName      String      @map("display_name") @db.VarChar(200)
+  organizationName String?     @map("organization_name") @db.VarChar(240)
+  taxIdentifier    String?     @map("tax_identifier") @db.VarChar(64)
+  status           String      @default("ACTIVE") @db.VarChar(32)
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  person            Person                  @relation(fields: [personId], references: [id], onDelete: Restrict)
+  country           Country                 @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  sponsorshipBlocks SponsorshipBlock[]
+  preferences       SponsorshipPreference[]
+
+  @@unique([personId, countryId])
+  @@unique([countryId, id])
+  @@index([countryId, status])
+  @@map("sponsor_profiles")
+}
+
+model SponsorshipCampaign {
+  id          String    @id @default(uuid()) @db.Uuid
+  countryId   String    @map("country_id") @db.Uuid
+  code        String    @db.VarChar(64)
+  name        String    @db.VarChar(200)
+  description String?
+  status      String    @default("ACTIVE") @db.VarChar(32)
+  startsAt    DateTime  @map("starts_at") @db.Timestamptz(6)
+  endsAt      DateTime? @map("ends_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country           Country            @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  sponsorshipBlocks SponsorshipBlock[]
+
+  @@unique([countryId, id])
+  @@unique([countryId, code])
+  @@index([countryId, status])
+  @@map("sponsorship_campaigns")
+}
+
+model SponsorshipBlock {
+  id               String                     @id @default(uuid()) @db.Uuid
+  countryId        String                     @map("country_id") @db.Uuid
+  sponsorProfileId String                     @map("sponsor_profile_id") @db.Uuid
+  campaignId       String?                    @map("campaign_id") @db.Uuid
+  membershipType   MembershipType             @map("membership_type")
+  slotCount        Int                        @map("slot_count")
+  unitFeeMinor     BigInt                     @map("unit_fee_minor")
+  totalAmountMinor BigInt                     @map("total_amount_minor")
+  currencyCode     String                     @map("currency_code") @db.VarChar(3)
+  restrictionType  SponsorshipRestrictionType @map("restriction_type")
+  policyVersionId  String                     @map("policy_version_id") @db.Uuid
+  feeScheduleId    String                     @map("fee_schedule_id") @db.Uuid
+  fundingStatus    FundingStatus              @default(PENDING_PAYMENT) @map("funding_status")
+  confirmedAt      DateTime?                  @map("confirmed_at") @db.Timestamptz(6)
+  createdAt        DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country                Country                 @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  sponsorProfile         SponsorProfile          @relation(fields: [countryId, sponsorProfileId], references: [countryId, id], onDelete: Restrict)
+  campaign               SponsorshipCampaign?    @relation(fields: [countryId, campaignId], references: [countryId, id], onDelete: Restrict)
+  policyVersion          PolicyVersion           @relation(fields: [countryId, policyVersionId], references: [countryId, id], onDelete: Restrict)
+  feeSchedule            FeeSchedule             @relation(fields: [countryId, feeScheduleId], references: [countryId, id], onDelete: Restrict)
+  restrictions           SponsorshipRestriction[]
+  paymentOrders          PaymentOrder[]
+  allocationBatches      AllocationBatch[]
+  fundingCommitments     FundingCommitment[]
+  allocationReservations AllocationReservation[]
+  fundingAllocations     FundingAllocation[]
+
+  @@unique([countryId, id])
+  @@index([countryId, sponsorProfileId])
+  @@index([countryId, fundingStatus])
+  @@index([countryId, membershipType, fundingStatus])
+  @@map("sponsorship_blocks")
+}
+
+model SponsorshipRestriction {
+  id                  String          @id @default(uuid()) @db.Uuid
+  sponsorshipBlockId  String          @map("sponsorship_block_id") @db.Uuid
+  countryId           String          @map("country_id") @db.Uuid
+  locationId          String?         @map("location_id") @db.Uuid
+  inclusionCategoryId String?         @map("inclusion_category_id") @db.Uuid
+  membershipType      MembershipType? @map("membership_type")
+  ruleMetadata        Json?           @map("rule_metadata")
+  createdAt           DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  sponsorshipBlock  SponsorshipBlock   @relation(fields: [countryId, sponsorshipBlockId], references: [countryId, id], onDelete: Restrict)
+  location          Location?          @relation(fields: [countryId, locationId], references: [countryId, id], onDelete: Restrict)
+  inclusionCategory InclusionCategory? @relation(fields: [countryId, inclusionCategoryId], references: [countryId, id], onDelete: Restrict)
+
+  @@index([countryId, sponsorshipBlockId])
+  @@index([countryId, locationId])
+  @@index([countryId, inclusionCategoryId])
+  @@map("sponsorship_restrictions")
+}
+
+model SponsorshipPreference {
+  id                           String   @id @default(uuid()) @db.Uuid
+  sponsorProfileId             String   @map("sponsor_profile_id") @db.Uuid
+  countryId                    String   @map("country_id") @db.Uuid
+  preferredLocationId          String?  @map("preferred_location_id") @db.Uuid
+  preferredInclusionCategoryId String?  @map("preferred_inclusion_category_id") @db.Uuid
+  notes                        String?
+  createdAt                    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  sponsorProfile             SponsorProfile     @relation(fields: [countryId, sponsorProfileId], references: [countryId, id], onDelete: Restrict)
+  preferredLocation          Location?          @relation(fields: [countryId, preferredLocationId], references: [countryId, id], onDelete: Restrict)
+  preferredInclusionCategory InclusionCategory? @relation(fields: [countryId, preferredInclusionCategoryId], references: [countryId, id], onDelete: Restrict)
+
+  @@index([countryId, sponsorProfileId])
+  @@map("sponsorship_preferences")
+}
+
+// ============================================================================
+// I. Financial Management (Integer Minor Units & Immutable Ledger)
+// ============================================================================
+
+model PaymentOrder {
+  id                      String             @id @default(uuid()) @db.Uuid
+  countryId               String             @map("country_id") @db.Uuid
+  payerPersonId           String             @map("payer_person_id") @db.Uuid
+  purpose                 FinancialPurpose
+  membershipEntitlementId String?            @map("membership_entitlement_id") @db.Uuid
+  sponsorshipBlockId      String?            @map("sponsorship_block_id") @db.Uuid
+  amountMinor             BigInt             @map("amount_minor")
+  currencyCode            String             @map("currency_code") @db.VarChar(3)
+  provider                String             @db.VarChar(64)
+  merchantAccountId       String             @map("merchant_account_id") @db.VarChar(128)
+  providerOrderId         String?            @map("provider_order_id") @db.VarChar(128)
+  idempotencyKey          String             @map("idempotency_key") @db.VarChar(128)
+  status                  PaymentOrderStatus @default(CREATED)
+  createdAt               DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country               Country                @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  payerPerson           Person                 @relation(fields: [payerPersonId], references: [id], onDelete: Restrict)
+  membershipEntitlement MembershipEntitlement? @relation(fields: [countryId, membershipEntitlementId], references: [countryId, id], onDelete: Restrict)
+  sponsorshipBlock      SponsorshipBlock?      @relation(fields: [countryId, sponsorshipBlockId], references: [countryId, id], onDelete: Restrict)
+  attempts              PaymentAttempt[]
+  payments              Payment[]
+
+  @@unique([countryId, id])
+  @@unique([countryId, idempotencyKey])
+  @@unique([provider, merchantAccountId, providerOrderId])
+  @@index([countryId, payerPersonId])
+  @@index([countryId, status])
+  @@map("payment_orders")
+}
+
+model PaymentAttempt {
+  id                String   @id @default(uuid()) @db.Uuid
+  paymentOrderId    String   @map("payment_order_id") @db.Uuid
+  countryId         String   @map("country_id") @db.Uuid
+  attemptNumber     Int      @map("attempt_number")
+  providerAttemptId String?  @map("provider_attempt_id") @db.VarChar(128)
+  status            String   @db.VarChar(40)
+  failureCode       String?  @map("failure_code") @db.VarChar(64)
+  failureReason     String?  @map("failure_reason")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  paymentOrder PaymentOrder @relation(fields: [countryId, paymentOrderId], references: [countryId, id], onDelete: Restrict)
+
+  @@unique([paymentOrderId, attemptNumber])
+  @@index([countryId, paymentOrderId])
+  @@map("payment_attempts")
+}
+
+model Payment {
+  id                    String               @id @default(uuid()) @db.Uuid
+  paymentOrderId        String               @map("payment_order_id") @db.Uuid
+  countryId             String               @map("country_id") @db.Uuid
+  purpose               FinancialPurpose
+  provider              String               @db.VarChar(64)
+  merchantAccountId     String               @map("merchant_account_id") @db.VarChar(128)
+  providerTransactionId String               @map("provider_transaction_id") @db.VarChar(128)
+  paymentReference      String               @map("payment_reference") @db.VarChar(128)
+  amountMinor           BigInt               @map("amount_minor")
+  currencyCode          String               @map("currency_code") @db.VarChar(3)
+  status                PaymentStatus
+  reconciliationStatus  ReconciliationStatus @default(UNRECONCILED) @map("reconciliation_status")
+  capturedAt            DateTime             @map("captured_at") @db.Timestamptz(6)
+  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  country               Country                @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  paymentOrder          PaymentOrder           @relation(fields: [countryId, paymentOrderId], references: [countryId, id], onDelete: Restrict)
+  refunds               Refund[]
+  disputes              Dispute[]
+  receipt               Receipt?
+  reconciliationRecords ReconciliationRecord[]
+  fundingCommitments    FundingCommitment[]
+
+  @@unique([countryId, id])
+  @@unique([provider, merchantAccountId, providerTransactionId])
+  @@index([countryId, paymentOrderId])
+  @@index([countryId, reconciliationStatus])
+  @@map("payments")
+}
+
+model Refund {
+  id                  String       @id @default(uuid()) @db.Uuid
+  paymentId           String       @map("payment_id") @db.Uuid
+  countryId           String       @map("country_id") @db.Uuid
+  provider            String       @db.VarChar(64)
+  merchantAccountId   String       @map("merchant_account_id") @db.VarChar(128)
+  providerRefundId    String?      @map("provider_refund_id") @db.VarChar(128)
+  amountMinor         BigInt       @map("amount_minor")
+  currencyCode        String       @map("currency_code") @db.VarChar(3)
+  reason              String
+  requestedByPersonId String       @map("requested_by_person_id") @db.Uuid
+  approvedByPersonId  String?      @map("approved_by_person_id") @db.Uuid
+  status              RefundStatus @default(REQUESTED)
+  processedAt         DateTime?    @map("processed_at") @db.Timestamptz(6)
+  createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  payment     Payment @relation(fields: [countryId, paymentId], references: [countryId, id], onDelete: Restrict)
+  requestedBy Person  @relation("RefundRequester", fields: [requestedByPersonId], references: [id], onDelete: Restrict)
+  approvedBy  Person? @relation("RefundApprover", fields: [approvedByPersonId], references: [id], onDelete: Restrict)
+
+  @@unique([provider, merchantAccountId, providerRefundId])
+  @@index([countryId, paymentId])
+  @@index([countryId, status])
+  @@map("refunds")
+}
+
+model Dispute {
+  id                String        @id @default(uuid()) @db.Uuid
+  paymentId         String        @map("payment_id") @db.Uuid
+  countryId         String        @map("country_id") @db.Uuid
+  provider          String        @db.VarChar(64)
+  merchantAccountId String        @map("merchant_account_id") @db.VarChar(128)
+  providerDisputeId String        @map("provider_dispute_id") @db.VarChar(128)
+  amountMinor       BigInt        @map("amount_minor")
+  currencyCode      String        @map("currency_code") @db.VarChar(3)
+  status            DisputeStatus @default(OPEN)
+  reason            String?
+  openedAt          DateTime      @map("opened_at") @db.Timestamptz(6)
+  closedAt          DateTime?     @map("closed_at") @db.Timestamptz(6)
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  payment Payment @relation(fields: [countryId, paymentId], references: [countryId, id], onDelete: Restrict)
+
+  @@unique([provider, merchantAccountId, providerDisputeId])
+  @@index([countryId, paymentId])
+  @@index([countryId, status])
+  @@map("disputes")
+}
+
+model Receipt {
+  id               String           @id @default(uuid()) @db.Uuid
+  paymentId        String           @unique @map("payment_id") @db.Uuid
+  countryId        String           @map("country_id") @db.Uuid
+  receiptNumber    String           @unique @map("receipt_number") @db.VarChar(64)
+  issuedToPersonId String           @map("issued_to_person_id") @db.Uuid
+  purpose          FinancialPurpose
+  amountMinor      BigInt           @map("amount_minor")
+  currencyCode     String           @map("currency_code") @db.VarChar(3)
+  storageKey       String?          @map("storage_key") @db.VarChar(512)
+  issuedAt         DateTime         @default(now()) @map("issued_at") @db.Timestamptz(6)
+
+  payment        Payment @relation(fields: [countryId, paymentId], references: [countryId, id], onDelete: Restrict)
+  issuedToPerson Person  @relation(fields: [issuedToPersonId], references: [id], onDelete: Restrict)
+
+  @@unique([countryId, paymentId])
+  @@index([countryId, issuedToPersonId])
+  @@map("receipts")
+}
+
+model FinancialAccount {
+  id           String               @id @default(uuid()) @db.Uuid
+  countryId    String               @map("country_id") @db.Uuid
+  code         String               @db.VarChar(64)
+  name         String               @db.VarChar(160)
+  accountType  FinancialAccountType @map("account_type")
+  purpose      FinancialPurpose
+  currencyCode String               @map("currency_code") @db.VarChar(3)
+  isActive     Boolean              @default(true) @map("is_active")
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  country      Country       @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  journalLines JournalLine[]
+
+  @@unique([countryId, id])
+  @@unique([countryId, code])
+  @@index([countryId, purpose])
+  @@map("financial_accounts")
+}
+
+model Journal {
+  id                String           @id @default(uuid()) @db.Uuid
+  countryId         String           @map("country_id") @db.Uuid
+  journalNumber     String           @unique @map("journal_number") @db.VarChar(64)
+  purpose           FinancialPurpose
+  referenceType     String           @map("reference_type") @db.VarChar(64)
+  referenceId       String           @map("reference_id") @db.Uuid
+  reversesJournalId String?          @unique @map("reverses_journal_id") @db.Uuid
+  description       String
+  createdByPersonId String?          @map("created_by_person_id") @db.Uuid
+  postedAt          DateTime         @default(now()) @map("posted_at") @db.Timestamptz(6)
+
+  country         Country       @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  createdByPerson Person?       @relation(fields: [createdByPersonId], references: [id], onDelete: Restrict)
+  reversesJournal Journal?      @relation("JournalReversal", fields: [countryId, reversesJournalId], references: [countryId, id], onDelete: Restrict)
+  reversedBy      Journal?      @relation("JournalReversal")
+  lines           JournalLine[]
+
+  @@unique([countryId, id])
+  @@unique([countryId, reversesJournalId])
+  @@index([countryId, referenceType, referenceId])
+  @@index([countryId, postedAt])
+  @@map("journals")
+}
+
+model JournalLine {
+  id                 String           @id @default(uuid()) @db.Uuid
+  journalId          String           @map("journal_id") @db.Uuid
+  countryId          String           @map("country_id") @db.Uuid
+  financialAccountId String           @map("financial_account_id") @db.Uuid
+  entrySide          JournalEntrySide @map("entry_side")
+  amountMinor        BigInt           @map("amount_minor")
+  currencyCode       String           @map("currency_code") @db.VarChar(3)
+  memo               String?
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  journal          Journal          @relation(fields: [countryId, journalId], references: [countryId, id], onDelete: Restrict)
+  financialAccount FinancialAccount @relation(fields: [countryId, financialAccountId], references: [countryId, id], onDelete: Restrict)
+
+  @@index([countryId, journalId])
+  @@index([countryId, financialAccountId])
+  @@map("journal_lines")
+}
+
+model ReconciliationRecord {
+  id                   String                     @id @default(uuid()) @db.Uuid
+  countryId            String                     @map("country_id") @db.Uuid
+  paymentId            String?                    @map("payment_id") @db.Uuid
+  provider             String                     @db.VarChar(64)
+  merchantAccountId    String                     @map("merchant_account_id") @db.VarChar(128)
+  providerSettlementId String?                    @map("provider_settlement_id") @db.VarChar(128)
+  expectedAmountMinor  BigInt                     @map("expected_amount_minor")
+  settledAmountMinor   BigInt                     @map("settled_amount_minor")
+  currencyCode         String                     @map("currency_code") @db.VarChar(3)
+  status               ReconciliationRecordStatus
+  notes                String?
+  reconciledByPersonId String?                    @map("reconciled_by_person_id") @db.Uuid
+  reconciledAt         DateTime                   @default(now()) @map("reconciled_at") @db.Timestamptz(6)
+
+  country          Country  @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  payment          Payment? @relation(fields: [countryId, paymentId], references: [countryId, id], onDelete: Restrict)
+  reconciledByUser Person?  @relation(fields: [reconciledByPersonId], references: [id], onDelete: Restrict)
+
+  @@index([countryId, status])
+  @@index([countryId, paymentId])
+  @@map("reconciliation_records")
+}
+
+// ============================================================================
+// J. Sponsorship Allocation
+// ============================================================================
+
+model AllocationBatch {
+  id                  String                @id @default(uuid()) @db.Uuid
+  countryId           String                @map("country_id") @db.Uuid
+  sponsorshipBlockId  String                @map("sponsorship_block_id") @db.Uuid
+  policyVersionId     String                @map("policy_version_id") @db.Uuid
+  initiatedByPersonId String                @map("initiated_by_person_id") @db.Uuid
+  approvedByPersonId  String?               @map("approved_by_person_id") @db.Uuid
+  status              AllocationBatchStatus @default(PREVIEW)
+  eligibleCount       Int                   @default(0) @map("eligible_count")
+  allocatedCount      Int                   @default(0) @map("allocated_count")
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  confirmedAt         DateTime?             @map("confirmed_at") @db.Timestamptz(6)
+
+  country          Country                 @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  sponsorshipBlock SponsorshipBlock        @relation(fields: [countryId, sponsorshipBlockId], references: [countryId, id], onDelete: Restrict)
+  policyVersion    PolicyVersion           @relation(fields: [countryId, policyVersionId], references: [countryId, id], onDelete: Restrict)
+  initiatedBy      Person                  @relation("BatchInitiator", fields: [initiatedByPersonId], references: [id], onDelete: Restrict)
+  approvedBy       Person?                 @relation("BatchApprover", fields: [approvedByPersonId], references: [id], onDelete: Restrict)
+  reservations     AllocationReservation[]
+  allocations      FundingAllocation[]
+  reviews          AllocationReview[]
+
+  @@unique([countryId, id])
+  @@index([countryId, sponsorshipBlockId, status])
+  @@map("allocation_batches")
+}
+
+model FundingCommitment {
+  id                      String                  @id @default(uuid()) @db.Uuid
+  countryId               String                  @map("country_id") @db.Uuid
+  membershipEntitlementId String                  @map("membership_entitlement_id") @db.Uuid
+  fundingSourceType       FundingSourceType       @map("funding_source_type")
+  paymentId               String?                 @map("payment_id") @db.Uuid
+  sponsorshipBlockId      String?                 @map("sponsorship_block_id") @db.Uuid
+  amountMinor             BigInt                  @map("amount_minor")
+  currencyCode            String                  @map("currency_code") @db.VarChar(3)
+  status                  FundingCommitmentStatus @default(LIVE)
+  committedAt             DateTime                @default(now()) @map("committed_at") @db.Timestamptz(6)
+  reversedAt              DateTime?               @map("reversed_at") @db.Timestamptz(6)
+  reversalReason          String?                 @map("reversal_reason")
+
+  country               Country               @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  membershipEntitlement MembershipEntitlement @relation(fields: [countryId, membershipEntitlementId], references: [countryId, id], onDelete: Restrict)
+  payment               Payment?              @relation(fields: [countryId, paymentId], references: [countryId, id], onDelete: Restrict)
+  sponsorshipBlock      SponsorshipBlock?     @relation(fields: [countryId, sponsorshipBlockId], references: [countryId, id], onDelete: Restrict)
+  allocations           FundingAllocation[]
+
+  @@unique([countryId, id])
+  @@index([countryId, membershipEntitlementId, status])
+  @@index([countryId, sponsorshipBlockId])
+  @@map("funding_commitments")
+}
+
+model AllocationReservation {
+  id                      String                      @id @default(uuid()) @db.Uuid
+  countryId               String                      @map("country_id") @db.Uuid
+  sponsorshipBlockId      String                      @map("sponsorship_block_id") @db.Uuid
+  membershipEntitlementId String                      @map("membership_entitlement_id") @db.Uuid
+  allocationBatchId       String?                     @map("allocation_batch_id") @db.Uuid
+  status                  AllocationReservationStatus @default(RESERVED)
+  expiresAt               DateTime                    @map("expires_at") @db.Timestamptz(6)
+  createdAt               DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  sponsorshipBlock      SponsorshipBlock      @relation(fields: [countryId, sponsorshipBlockId], references: [countryId, id], onDelete: Restrict)
+  membershipEntitlement MembershipEntitlement @relation(fields: [countryId, membershipEntitlementId], references: [countryId, id], onDelete: Restrict)
+  allocationBatch       AllocationBatch?      @relation(fields: [countryId, allocationBatchId], references: [countryId, id], onDelete: Restrict)
+
+  @@index([countryId, sponsorshipBlockId, status])
+  @@index([expiresAt, status])
+  @@map("allocation_reservations")
+}
+
+model FundingAllocation {
+  id                      String                  @id @default(uuid()) @db.Uuid
+  countryId               String                  @map("country_id") @db.Uuid
+  allocationBatchId       String?                 @map("allocation_batch_id") @db.Uuid
+  sponsorshipBlockId      String                  @map("sponsorship_block_id") @db.Uuid
+  membershipEntitlementId String                  @map("membership_entitlement_id") @db.Uuid
+  fundingCommitmentId     String?                 @map("funding_commitment_id") @db.Uuid
+  allocationStatus        FundingAllocationStatus @default(ACTIVE) @map("allocation_status")
+  allocatedAt             DateTime                @default(now()) @map("allocated_at") @db.Timestamptz(6)
+  reversedAt              DateTime?               @map("reversed_at") @db.Timestamptz(6)
+  reversalReason          String?                 @map("reversal_reason")
+  reversedByPersonId      String?                 @map("reversed_by_person_id") @db.Uuid
+
+  country               Country               @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  allocationBatch       AllocationBatch?      @relation(fields: [countryId, allocationBatchId], references: [countryId, id], onDelete: Restrict)
+  sponsorshipBlock      SponsorshipBlock      @relation(fields: [countryId, sponsorshipBlockId], references: [countryId, id], onDelete: Restrict)
+  membershipEntitlement MembershipEntitlement @relation(fields: [countryId, membershipEntitlementId], references: [countryId, id], onDelete: Restrict)
+  fundingCommitment     FundingCommitment?    @relation(fields: [countryId, fundingCommitmentId], references: [countryId, id], onDelete: Restrict)
+  reversedByPerson      Person?               @relation(fields: [reversedByPersonId], references: [id], onDelete: Restrict)
+  reviews               AllocationReview[]
+
+  @@unique([countryId, id])
+  @@index([countryId, sponsorshipBlockId, allocationStatus])
+  @@index([countryId, membershipEntitlementId, allocationStatus])
+  @@map("funding_allocations")
+}
+
+model AllocationReview {
+  id                  String         @id @default(uuid()) @db.Uuid
+  countryId           String         @map("country_id") @db.Uuid
+  fundingAllocationId String?        @map("funding_allocation_id") @db.Uuid
+  allocationBatchId   String?        @map("allocation_batch_id") @db.Uuid
+  reviewerPersonId    String         @map("reviewer_person_id") @db.Uuid
+  decision            ReviewDecision @default(PENDING)
+  notes               String?
+  createdAt           DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  fundingAllocation FundingAllocation? @relation(fields: [countryId, fundingAllocationId], references: [countryId, id], onDelete: Restrict)
+  allocationBatch   AllocationBatch?   @relation(fields: [countryId, allocationBatchId], references: [countryId, id], onDelete: Restrict)
+  reviewer          Person             @relation(fields: [reviewerPersonId], references: [id], onDelete: Restrict)
+
+  @@index([countryId, decision])
+  @@map("allocation_reviews")
+}
+
+// ============================================================================
+// K. Advisory and Local Organization
+// ============================================================================
+
+model AdvisoryBoard {
+  id                  String              @id @default(uuid()) @db.Uuid
+  countryId           String              @map("country_id") @db.Uuid
+  chapterId           String?             @map("chapter_id") @db.Uuid
+  locationId          String?             @map("location_id") @db.Uuid
+  policyVersionId     String?             @map("policy_version_id") @db.Uuid
+  name                String              @db.VarChar(200)
+  configuredSeatCount Int                 @map("configured_seat_count")
+  status              AdvisoryBoardStatus @default(DRAFT)
+  createdAt           DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country       Country        @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  chapter       Chapter?       @relation(fields: [countryId, chapterId], references: [countryId, id], onDelete: Restrict)
+  location      Location?      @relation(fields: [countryId, locationId], references: [countryId, id], onDelete: Restrict)
+  policyVersion PolicyVersion? @relation(fields: [countryId, policyVersionId], references: [countryId, id], onDelete: Restrict)
+  seats         AdvisorySeat[]
+  nominations   Nomination[]
+
+  @@unique([countryId, id])
+  @@index([countryId, status])
+  @@map("advisory_boards")
+}
+
+model AdvisorySeat {
+  id              String             @id @default(uuid()) @db.Uuid
+  advisoryBoardId String             @map("advisory_board_id") @db.Uuid
+  countryId       String             @map("country_id") @db.Uuid
+  seatNumber      Int                @map("seat_number")
+  seatTitle       String?            @map("seat_title") @db.VarChar(160)
+  status          AdvisorySeatStatus @default(VACANT)
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  advisoryBoard AdvisoryBoard @relation(fields: [countryId, advisoryBoardId], references: [countryId, id], onDelete: Restrict)
+  nominations   Nomination[]
+  appointments  Appointment[]
+
+  @@unique([countryId, id])
+  @@unique([advisoryBoardId, seatNumber])
+  @@index([countryId, status])
+  @@map("advisory_seats")
+}
+
+model Nomination {
+  id                  String            @id @default(uuid()) @db.Uuid
+  advisoryBoardId     String            @map("advisory_board_id") @db.Uuid
+  advisorySeatId      String?           @map("advisory_seat_id") @db.Uuid
+  countryId           String            @map("country_id") @db.Uuid
+  nomineePersonId     String            @map("nominee_person_id") @db.Uuid
+  nominatedByPersonId String            @map("nominated_by_person_id") @db.Uuid
+  eligibilityStatus   EligibilityStatus @default(PENDING) @map("eligibility_status")
+  selectionDecision   SelectionDecision @default(PENDING) @map("selection_decision")
+  status              NominationStatus  @default(DRAFT)
+  notes               String?
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  advisoryBoard AdvisoryBoard     @relation(fields: [countryId, advisoryBoardId], references: [countryId, id], onDelete: Restrict)
+  advisorySeat  AdvisorySeat?     @relation(fields: [countryId, advisorySeatId], references: [countryId, id], onDelete: Restrict)
+  nominee       Person            @relation("NomineePerson", fields: [nomineePersonId], references: [id], onDelete: Restrict)
+  nominatedBy   Person            @relation("NominatorPerson", fields: [nominatedByPersonId], references: [id], onDelete: Restrict)
+  consent       CandidateConsent?
+  appointments  Appointment[]
+
+  @@unique([countryId, id])
+  @@index([countryId, advisoryBoardId, status])
+  @@index([nomineePersonId])
+  @@map("nominations")
+}
+
+model CandidateConsent {
+  id              String   @id @default(uuid()) @db.Uuid
+  nominationId    String   @unique @map("nomination_id") @db.Uuid
+  countryId       String   @map("country_id") @db.Uuid
+  nomineePersonId String   @map("nominee_person_id") @db.Uuid
+  consented       Boolean
+  statement       String?
+  respondedAt     DateTime @default(now()) @map("responded_at") @db.Timestamptz(6)
+
+  nomination Nomination @relation(fields: [countryId, nominationId], references: [countryId, id], onDelete: Restrict)
+  nominee    Person     @relation(fields: [nomineePersonId], references: [id], onDelete: Restrict)
+
+  @@unique([countryId, nominationId])
+  @@index([countryId, nomineePersonId])
+  @@map("candidate_consents")
+}
+
+model Appointment {
+  id                  String            @id @default(uuid()) @db.Uuid
+  advisorySeatId      String            @map("advisory_seat_id") @db.Uuid
+  countryId           String            @map("country_id") @db.Uuid
+  nominationId        String?           @map("nomination_id") @db.Uuid
+  appointeePersonId   String            @map("appointee_person_id") @db.Uuid
+  appointedByPersonId String            @map("appointed_by_person_id") @db.Uuid
+  termStart           DateTime          @map("term_start") @db.Timestamptz(6)
+  termEnd             DateTime          @map("term_end") @db.Timestamptz(6)
+  status              AppointmentStatus @default(ACTIVE)
+  resignedAt          DateTime?         @map("resigned_at") @db.Timestamptz(6)
+  resignationReason   String?           @map("resignation_reason")
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  advisorySeat AdvisorySeat @relation(fields: [countryId, advisorySeatId], references: [countryId, id], onDelete: Restrict)
+  nomination   Nomination?  @relation(fields: [countryId, nominationId], references: [countryId, id], onDelete: Restrict)
+  appointee    Person       @relation("AppointeePerson", fields: [appointeePersonId], references: [id], onDelete: Restrict)
+  appointedBy  Person       @relation("AppointedByPerson", fields: [appointedByPersonId], references: [id], onDelete: Restrict)
+
+  @@index([countryId, advisorySeatId, status])
+  @@index([appointeePersonId])
+  @@map("appointments")
+}
+
+// ============================================================================
+// L. Communication and Support
+// ============================================================================
+
+model Notification {
+  id                String   @id @default(uuid()) @db.Uuid
+  countryId         String   @map("country_id") @db.Uuid
+  recipientPersonId String   @map("recipient_person_id") @db.Uuid
+  notificationType  String   @map("notification_type") @db.VarChar(80)
+  title             String   @db.VarChar(200)
+  body              String
+  payload           Json?
+  readAt            DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  country    Country             @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  recipient  Person              @relation(fields: [recipientPersonId], references: [id], onDelete: Restrict)
+  deliveries RecipientDelivery[]
+
+  @@unique([countryId, id])
+  @@index([countryId, recipientPersonId, createdAt])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id             String               @id @default(uuid()) @db.Uuid
+  personId       String               @map("person_id") @db.Uuid
+  countryId      String               @map("country_id") @db.Uuid
+  channel        NotificationChannel
+  category       NotificationCategory
+  isOptedIn      Boolean              @map("is_opted_in")
+  consentEventId String?              @map("consent_event_id") @db.Uuid
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  person       Person        @relation(fields: [personId], references: [id], onDelete: Restrict)
+  country      Country       @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  consentEvent ConsentEvent? @relation(fields: [countryId, consentEventId], references: [countryId, id], onDelete: Restrict)
+
+  @@unique([personId, countryId, channel, category])
+  @@index([countryId, channel, isOptedIn])
+  @@map("notification_preferences")
+}
+
+model RecipientDelivery {
+  id                String              @id @default(uuid()) @db.Uuid
+  notificationId    String              @map("notification_id") @db.Uuid
+  countryId         String              @map("country_id") @db.Uuid
+  channel           NotificationChannel
+  destination       String?             @db.VarChar(255)
+  status            DeliveryStatus      @default(PENDING)
+  providerMessageId String?             @map("provider_message_id") @db.VarChar(160)
+  attempts          Int                 @default(0)
+  sentAt            DateTime?           @map("sent_at") @db.Timestamptz(6)
+  failedReason      String?             @map("failed_reason")
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  notification Notification @relation(fields: [countryId, notificationId], references: [countryId, id], onDelete: Restrict)
+
+  @@index([countryId, status])
+  @@index([notificationId])
+  @@map("recipient_deliveries")
+}
+
+model Announcement {
+  id                String             @id @default(uuid()) @db.Uuid
+  countryId         String             @map("country_id") @db.Uuid
+  createdByPersonId String             @map("created_by_person_id") @db.Uuid
+  title             String             @db.VarChar(200)
+  body              String
+  status            AnnouncementStatus @default(DRAFT)
+  publishedAt       DateTime?          @map("published_at") @db.Timestamptz(6)
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country   Country                @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  createdBy Person                 @relation(fields: [createdByPersonId], references: [id], onDelete: Restrict)
+  audiences AnnouncementAudience[]
+
+  @@unique([countryId, id])
+  @@index([countryId, status])
+  @@map("announcements")
+}
+
+model AnnouncementAudience {
+  id               String              @id @default(uuid()) @db.Uuid
+  announcementId   String              @map("announcement_id") @db.Uuid
+  countryId        String              @map("country_id") @db.Uuid
+  targetRoleCode   SystemRoleCode?     @map("target_role_code")
+  targetLocationId String?             @map("target_location_id") @db.Uuid
+  targetChapterId  String?             @map("target_chapter_id") @db.Uuid
+  channel          NotificationChannel
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  announcement   Announcement @relation(fields: [countryId, announcementId], references: [countryId, id], onDelete: Restrict)
+  targetLocation Location?    @relation(fields: [countryId, targetLocationId], references: [countryId, id], onDelete: Restrict)
+  targetChapter  Chapter?     @relation(fields: [countryId, targetChapterId], references: [countryId, id], onDelete: Restrict)
+
+  @@index([countryId, announcementId])
+  @@map("announcement_audiences")
+}
+
+model SupportCase {
+  id                 String            @id @default(uuid()) @db.Uuid
+  countryId          String            @map("country_id") @db.Uuid
+  caseNumber         String            @unique @map("case_number") @db.VarChar(64)
+  requesterPersonId  String            @map("requester_person_id") @db.Uuid
+  assignedToPersonId String?           @map("assigned_to_person_id") @db.Uuid
+  membershipId       String?           @map("membership_id") @db.Uuid
+  category           String            @db.VarChar(80)
+  status             SupportCaseStatus @default(OPEN)
+  priority           String            @default("NORMAL") @db.VarChar(32)
+  subject            String            @db.VarChar(240)
+  description        String
+  resolvedAt         DateTime?         @map("resolved_at") @db.Timestamptz(6)
+  closedAt           DateTime?         @map("closed_at") @db.Timestamptz(6)
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country     Country       @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  requester   Person        @relation("CaseRequester", fields: [requesterPersonId], references: [id], onDelete: Restrict)
+  assignee    Person?       @relation("CaseAssignee", fields: [assignedToPersonId], references: [id], onDelete: Restrict)
+  membership  Membership?   @relation(fields: [countryId, membershipId], references: [countryId, id], onDelete: Restrict)
+  events      CaseEvent[]
+  comments    CaseComment[]
+  attachments Attachment[]
+
+  @@unique([countryId, id])
+  @@index([countryId, status])
+  @@index([countryId, requesterPersonId])
+  @@index([countryId, assignedToPersonId])
+  @@map("support_cases")
+}
+
+model CaseEvent {
+  id            String             @id @default(uuid()) @db.Uuid
+  supportCaseId String             @map("support_case_id") @db.Uuid
+  countryId     String             @map("country_id") @db.Uuid
+  actorPersonId String?            @map("actor_person_id") @db.Uuid
+  eventType     String             @map("event_type") @db.VarChar(64)
+  fromStatus    SupportCaseStatus? @map("from_status")
+  toStatus      SupportCaseStatus? @map("to_status")
+  metadata      Json?
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  supportCase SupportCase @relation(fields: [countryId, supportCaseId], references: [countryId, id], onDelete: Restrict)
+  actor       Person?     @relation(fields: [actorPersonId], references: [id], onDelete: Restrict)
+
+  @@index([countryId, supportCaseId, createdAt])
+  @@map("case_events")
+}
+
+model CaseComment {
+  id             String                @id @default(uuid()) @db.Uuid
+  supportCaseId  String                @map("support_case_id") @db.Uuid
+  countryId      String                @map("country_id") @db.Uuid
+  authorPersonId String                @map("author_person_id") @db.Uuid
+  visibility     CaseCommentVisibility @default(PUBLIC_REQUESTER)
+  body           String
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  supportCase SupportCase  @relation(fields: [countryId, supportCaseId], references: [countryId, id], onDelete: Restrict)
+  author      Person       @relation(fields: [authorPersonId], references: [id], onDelete: Restrict)
+  attachments Attachment[]
+
+  @@unique([countryId, id])
+  @@index([countryId, supportCaseId, createdAt])
+  @@map("case_comments")
+}
+
+model Attachment {
+  id                 String   @id @default(uuid()) @db.Uuid
+  countryId          String   @map("country_id") @db.Uuid
+  uploadedByPersonId String   @map("uploaded_by_person_id") @db.Uuid
+  supportCaseId      String?  @map("support_case_id") @db.Uuid
+  caseCommentId      String?  @map("case_comment_id") @db.Uuid
+  membershipReviewId String?  @map("membership_review_id") @db.Uuid
+  storageBucket      String   @map("storage_bucket") @db.VarChar(128)
+  storageKey         String   @map("storage_key") @db.VarChar(512)
+  fileName           String   @map("file_name") @db.VarChar(255)
+  mimeType           String   @map("mime_type") @db.VarChar(128)
+  sizeBytes          BigInt   @map("size_bytes")
+  sha256             String   @db.VarChar(64)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  uploadedBy       Person            @relation(fields: [uploadedByPersonId], references: [id], onDelete: Restrict)
+  supportCase      SupportCase?      @relation(fields: [countryId, supportCaseId], references: [countryId, id], onDelete: Restrict)
+  caseComment      CaseComment?      @relation(fields: [countryId, caseCommentId], references: [countryId, id], onDelete: Restrict)
+  membershipReview MembershipReview? @relation(fields: [countryId, membershipReviewId], references: [countryId, id], onDelete: Restrict)
+
+  @@unique([storageBucket, storageKey])
+  @@index([countryId, supportCaseId])
+  @@map("attachments")
+}
+
+// ============================================================================
+// M. Audit and Background Processing
+// ============================================================================
+
+model AuditEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  actorPersonId String?  @map("actor_person_id") @db.Uuid
+  actorRole     String?  @map("actor_role") @db.VarChar(64)
+  action        String   @db.VarChar(128)
+  countryId     String?  @map("country_id") @db.Uuid
+  objectType    String   @map("object_type") @db.VarChar(128)
+  objectId      String   @map("object_id") @db.VarChar(128)
+  reason        String?
+  requestId     String?  @map("request_id") @db.VarChar(128)
+  ipHash        String?  @map("ip_hash") @db.VarChar(128)
+  beforeState   Json?    @map("before_state")
+  afterState    Json?    @map("after_state")
+  occurredAt    DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+
+  actor   Person?  @relation(fields: [actorPersonId], references: [id], onDelete: Restrict)
+  country Country? @relation(fields: [countryId], references: [id], onDelete: Restrict)
+
+  @@index([countryId, occurredAt])
+  @@index([objectType, objectId])
+  @@index([actorPersonId, occurredAt])
+  @@map("audit_events")
+}
+
+model OutboxEvent {
+  id            String       @id @default(uuid()) @db.Uuid
+  countryId     String?      @map("country_id") @db.Uuid
+  aggregateType String       @map("aggregate_type") @db.VarChar(128)
+  aggregateId   String       @map("aggregate_id") @db.VarChar(128)
+  eventType     String       @map("event_type") @db.VarChar(128)
+  dedupKey      String?      @map("dedup_key") @db.VarChar(255)
+  payload       Json
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+  maxAttempts   Int          @default(5) @map("max_attempts")
+  nextRetryAt   DateTime     @default(now()) @map("next_retry_at") @db.Timestamptz(6)
+  lockedAt      DateTime?    @map("locked_at") @db.Timestamptz(6)
+  lockedBy      String?      @map("locked_by") @db.VarChar(128)
+  processedAt   DateTime?    @map("processed_at") @db.Timestamptz(6)
+  lastError     String?      @map("last_error")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([status, nextRetryAt])
+  @@index([countryId, createdAt])
+  @@map("outbox_events")
+}
+
+model BackgroundJob {
+  id             String              @id @default(uuid()) @db.Uuid
+  countryId      String?             @map("country_id") @db.Uuid
+  jobType        String              @map("job_type") @db.VarChar(128)
+  dedupKey       String?             @map("dedup_key") @db.VarChar(255)
+  payload        Json
+  status         BackgroundJobStatus @default(QUEUED)
+  attempts       Int                 @default(0)
+  maxAttempts    Int                 @default(5) @map("max_attempts")
+  runAt          DateTime            @default(now()) @map("run_at") @db.Timestamptz(6)
+  startedAt      DateTime?           @map("started_at") @db.Timestamptz(6)
+  finishedAt     DateTime?           @map("finished_at") @db.Timestamptz(6)
+  deadLetteredAt DateTime?           @map("dead_lettered_at") @db.Timestamptz(6)
+  lastError      String?             @map("last_error")
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([status, runAt])
+  @@index([countryId, jobType])
+  @@map("background_jobs")
+}
+
+model WebhookInbox {
+  id                String        @id @default(uuid()) @db.Uuid
+  provider          String        @db.VarChar(64)
+  merchantAccountId String        @map("merchant_account_id") @db.VarChar(128)
+  providerEventId   String        @map("provider_event_id") @db.VarChar(128)
+  eventType         String        @map("event_type") @db.VarChar(128)
+  signatureValid    Boolean       @map("signature_valid")
+  payload           Json
+  status            WebhookStatus @default(RECEIVED)
+  receivedAt        DateTime      @default(now()) @map("received_at") @db.Timestamptz(6)
+  processedAt       DateTime?     @map("processed_at") @db.Timestamptz(6)
+  lastError         String?       @map("last_error")
+
+  @@unique([provider, merchantAccountId, providerEventId])
+  @@index([status, receivedAt])
+  @@map("webhook_inbox")
+}
+
+model ImportJob {
+  id                 String             @id @default(uuid()) @db.Uuid
+  countryId          String             @map("country_id") @db.Uuid
+  batchCode          String             @unique @map("batch_code") @db.VarChar(64)
+  importType         String             @map("import_type") @db.VarChar(64)
+  uploadedByPersonId String             @map("uploaded_by_person_id") @db.Uuid
+  storageKey         String             @map("storage_key") @db.VarChar(512)
+  status             ImportExportStatus @default(PENDING)
+  totalRows          Int                @default(0) @map("total_rows")
+  processedRows      Int                @default(0) @map("processed_rows")
+  failedRows         Int                @default(0) @map("failed_rows")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  completedAt        DateTime?          @map("completed_at") @db.Timestamptz(6)
+
+  country    Country        @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  uploadedBy Person         @relation(fields: [uploadedByPersonId], references: [id], onDelete: Restrict)
+  rows       ImportJobRow[]
+
+  @@unique([countryId, id])
+  @@index([countryId, status])
+  @@map("import_jobs")
+}
+
+model ImportJobRow {
+  id              String   @id @default(uuid()) @db.Uuid
+  importJobId     String   @map("import_job_id") @db.Uuid
+  countryId       String   @map("country_id") @db.Uuid
+  sourceRowNumber Int      @map("source_row_number")
+  sourceRowHash   String   @map("source_row_hash") @db.VarChar(64)
+  status          String   @db.VarChar(32)
+  errorMessage    String?  @map("error_message")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  importJob ImportJob @relation(fields: [countryId, importJobId], references: [countryId, id], onDelete: Restrict)
+
+  @@unique([importJobId, sourceRowNumber])
+  @@unique([importJobId, sourceRowHash])
+  @@index([countryId, importJobId])
+  @@map("import_job_rows")
+}
+
+model ExportJob {
+  id                  String             @id @default(uuid()) @db.Uuid
+  countryId           String?            @map("country_id") @db.Uuid
+  exportType          String             @map("export_type") @db.VarChar(64)
+  requestedByPersonId String             @map("requested_by_person_id") @db.Uuid
+  authorizedByRole    SystemRoleCode     @map("authorized_by_role")
+  authorizationReason String             @map("authorization_reason")
+  filterCriteria      Json               @map("filter_criteria")
+  status              ImportExportStatus @default(PENDING)
+  rowCount            Int?               @map("row_count")
+  storageKey          String?            @map("storage_key") @db.VarChar(512)
+  expiresAt           DateTime?          @map("expires_at") @db.Timestamptz(6)
+  createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  completedAt         DateTime?          @map("completed_at") @db.Timestamptz(6)
+
+  country     Country? @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  requestedBy Person   @relation(fields: [requestedByPersonId], references: [id], onDelete: Restrict)
+
+  @@index([countryId, status])
+  @@index([requestedByPersonId, createdAt])
+  @@map("export_jobs")
+}
+
+// ============================================================================
+// N. Resumable Registration & Member Onboarding (Phase 5)
+// ============================================================================
+
+model RegistrationApplication {
+  id                       String                        @id @default(uuid()) @db.Uuid
+  applicationNumber        String                        @unique @map("application_number") @db.VarChar(64)
+  personId                 String                        @map("person_id") @db.Uuid
+  countryId                String                        @map("country_id") @db.Uuid
+  countryConfigurationId   String                        @map("country_configuration_id") @db.Uuid
+  policyVersionId          String                        @map("policy_version_id") @db.Uuid
+  membershipType           MembershipType                @map("membership_type")
+  status                   RegistrationApplicationStatus @default(DRAFT)
+  version                  Int                           @default(1)
+  submissionIdempotencyKey String?                       @map("submission_idempotency_key") @db.VarChar(128)
+  approvalMembershipId     String?                       @unique @map("approval_membership_id") @db.Uuid
+  preferredLanguage        String                        @map("preferred_language") @db.VarChar(16)
+  fullName                 String?                       @map("full_name") @db.VarChar(200)
+  primaryLocationId        String?                       @map("primary_location_id") @db.Uuid
+  pincode                  String?                       @db.VarChar(20)
+  professionalGroup        ProfessionalGroup?            @map("professional_group")
+  skills                   String[]                      @default([])
+  experienceYears          Int?                          @map("experience_years")
+  availabilityStatus       String?                       @map("availability_status") @db.VarChar(64)
+  eligibilityAnswers       Json?                         @map("eligibility_answers")
+  countrySpecificData      Json?                         @map("country_specific_data")
+  inclusionDraft           Json?                         @map("inclusion_draft")
+  applicantNotes           String?                       @map("applicant_notes")
+  correctionNotes          String?                       @map("correction_notes")
+  decisionReason           String?                       @map("decision_reason")
+  reviewedByPersonId       String?                       @map("reviewed_by_person_id") @db.Uuid
+  lastSavedAt              DateTime                      @default(now()) @map("last_saved_at") @db.Timestamptz(6)
+  submittedAt              DateTime?                     @map("submitted_at") @db.Timestamptz(6)
+  reviewStartedAt          DateTime?                     @map("review_started_at") @db.Timestamptz(6)
+  reviewedAt               DateTime?                     @map("reviewed_at") @db.Timestamptz(6)
+  expiresAt                DateTime                      @map("expires_at") @db.Timestamptz(6)
+  createdAt                DateTime                      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime                      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  person               Person                          @relation("ApplicantPerson", fields: [personId], references: [id], onDelete: Restrict)
+  country              Country                         @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  countryConfiguration CountryConfiguration            @relation(fields: [countryConfigurationId], references: [id], onDelete: Restrict)
+  policyVersion        PolicyVersion                   @relation(fields: [countryId, policyVersionId], references: [countryId, id], onDelete: Restrict)
+  primaryLocation      Location?                       @relation(fields: [countryId, primaryLocationId], references: [countryId, id], onDelete: Restrict)
+  reviewedBy           Person?                         @relation("RegistrationReviewerPerson", fields: [reviewedByPersonId], references: [id], onDelete: Restrict)
+  approvalMembership   Membership?                     @relation("ApprovedMembershipRegistration", fields: [countryId, approvalMembershipId], references: [countryId, id], onDelete: Restrict)
+  requirementSnapshot  RegistrationRequirementSnapshot?
+  documents            RegistrationDocument[]
+  consents             RegistrationConsent[]
+  statusHistory        RegistrationStatusHistory[]
+  reviews              RegistrationReview[]
+  contactVerifications RegistrationContactVerification[]
+
+  @@unique([countryId, id])
+  @@unique([countryId, approvalMembershipId])
+  @@unique([personId, submissionIdempotencyKey])
+  @@index([countryId, status, submittedAt])
+  @@index([personId, status])
+  @@index([countryId, primaryLocationId])
+  @@map("registration_applications")
+}
+
+model RegistrationRequirementSnapshot {
+  id                     String        @id @default(uuid()) @db.Uuid
+  applicationId          String        @unique @map("application_id") @db.Uuid
+  countryId              String        @map("country_id") @db.Uuid
+  countryConfigurationId String        @map("country_configuration_id") @db.Uuid
+  policyVersionId        String        @map("policy_version_id") @db.Uuid
+  supportedLanguages     String[]      @map("supported_languages")
+  requiredPersonalFields String[]      @map("required_personal_fields")
+  requiredContactTypes   ContactType[] @map("required_contact_types")
+  requiredDocumentTypes  String[]      @map("required_document_types")
+  requiredTermsIds       String[]      @map("required_terms_ids")
+  eligibilityQuestions   Json          @map("eligibility_questions")
+  countryFieldSchema     Json          @map("country_field_schema")
+  createdAt              DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  application          RegistrationApplication @relation(fields: [countryId, applicationId], references: [countryId, id], onDelete: Restrict)
+  countryConfiguration CountryConfiguration    @relation(fields: [countryConfigurationId], references: [id], onDelete: Restrict)
+  policyVersion        PolicyVersion           @relation(fields: [countryId, policyVersionId], references: [countryId, id], onDelete: Restrict)
+
+  @@unique([countryId, applicationId])
+  @@index([countryId, applicationId])
+  @@map("registration_requirement_snapshots")
+}
+
+model RegistrationDocument {
+  id                   String                           @id @default(uuid()) @db.Uuid
+  applicationId        String                           @map("application_id") @db.Uuid
+  countryId            String                           @map("country_id") @db.Uuid
+  uploadedByPersonId   String                           @map("uploaded_by_person_id") @db.Uuid
+  documentType         String                           @map("document_type") @db.VarChar(64)
+  storageProvider      String                           @map("storage_provider") @db.VarChar(32)
+  storageBucket        String                           @map("storage_bucket") @db.VarChar(128)
+  storageKey           String                           @map("storage_key") @db.VarChar(512)
+  fileName             String                           @map("file_name") @db.VarChar(255)
+  fileExtension        String                           @map("file_extension") @db.VarChar(16)
+  declaredMimeType     String                           @map("declared_mime_type") @db.VarChar(128)
+  detectedMimeType     String?                          @map("detected_mime_type") @db.VarChar(128)
+  sizeBytes            BigInt?                          @map("size_bytes")
+  sha256               String?                          @db.VarChar(64)
+  uploadStatus         RegistrationDocumentUploadStatus @default(PENDING_UPLOAD) @map("upload_status")
+  scanStatus           RegistrationDocumentScanStatus   @default(PENDING_SCAN) @map("scan_status")
+  scanEngine           String?                          @map("scan_engine") @db.VarChar(64)
+  scanDetails          String?                          @map("scan_details") @db.VarChar(512)
+  scannedAt            DateTime?                        @map("scanned_at") @db.Timestamptz(6)
+  uploadExpiresAt      DateTime                         @map("upload_expires_at") @db.Timestamptz(6)
+  uploadedAt           DateTime?                        @map("uploaded_at") @db.Timestamptz(6)
+  replacedByDocumentId String?                          @map("replaced_by_document_id") @db.Uuid
+  deletedAt            DateTime?                        @map("deleted_at") @db.Timestamptz(6)
+  createdAt            DateTime                         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime                         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  application RegistrationApplication @relation(fields: [countryId, applicationId], references: [countryId, id], onDelete: Restrict)
+  uploadedBy  Person                  @relation(fields: [uploadedByPersonId], references: [id], onDelete: Restrict)
+
+  @@unique([storageBucket, storageKey])
+  @@index([countryId, applicationId, uploadStatus])
+  @@index([scanStatus, uploadStatus])
+  @@map("registration_documents")
+}
+
+model RegistrationConsent {
+  id                String       @id @default(uuid()) @db.Uuid
+  applicationId     String       @map("application_id") @db.Uuid
+  countryId         String       @map("country_id") @db.Uuid
+  personId          String       @map("person_id") @db.Uuid
+  policyVersionId   String       @map("policy_version_id") @db.Uuid
+  membershipTermsId String?      @map("membership_terms_id") @db.Uuid
+  consentScope      ConsentScope @map("consent_scope")
+  consentTitle      String       @map("consent_title") @db.VarChar(200)
+  contentHash       String       @map("content_hash") @db.VarChar(128)
+  versionNumber     Int          @default(1) @map("version_number")
+  granted           Boolean
+  ipHash            String?      @map("ip_hash") @db.VarChar(128)
+  userAgent         String?      @map("user_agent") @db.VarChar(512)
+  consentEventId    String       @map("consent_event_id") @db.Uuid
+  termsAcceptanceId String?      @map("terms_acceptance_id") @db.Uuid
+  acceptedAt        DateTime     @default(now()) @map("accepted_at") @db.Timestamptz(6)
+
+  application     RegistrationApplication @relation(fields: [countryId, applicationId], references: [countryId, id], onDelete: Restrict)
+  person          Person                  @relation(fields: [personId], references: [id], onDelete: Restrict)
+  policyVersion   PolicyVersion           @relation(fields: [countryId, policyVersionId], references: [countryId, id], onDelete: Restrict)
+  membershipTerms MembershipTerms?        @relation(fields: [countryId, membershipTermsId], references: [countryId, id], onDelete: Restrict)
+  consentEvent    ConsentEvent            @relation(fields: [countryId, consentEventId], references: [countryId, id], onDelete: Restrict)
+  termsAcceptance TermsAcceptance?        @relation(fields: [termsAcceptanceId], references: [id], onDelete: Restrict)
+
+  @@unique([applicationId, consentScope, contentHash])
+  @@index([countryId, personId])
+  @@map("registration_consents")
+}
+
+model RegistrationStatusHistory {
+  id             String                         @id @default(uuid()) @db.Uuid
+  applicationId  String                         @map("application_id") @db.Uuid
+  countryId      String                         @map("country_id") @db.Uuid
+  versionNumber  Int                            @map("version_number")
+  previousStatus RegistrationApplicationStatus? @map("previous_status")
+  newStatus      RegistrationApplicationStatus  @map("new_status")
+  actorPersonId  String?                        @map("actor_person_id") @db.Uuid
+  actorRole      String?                        @map("actor_role") @db.VarChar(64)
+  reason         String?
+  metadata       Json?
+  createdAt      DateTime                       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  application RegistrationApplication @relation(fields: [countryId, applicationId], references: [countryId, id], onDelete: Restrict)
+  actor       Person?                 @relation(fields: [actorPersonId], references: [id], onDelete: Restrict)
+
+  @@index([countryId, applicationId, createdAt])
+  @@map("registration_status_history")
+}
+
+model RegistrationReview {
+  id               String                     @id @default(uuid()) @db.Uuid
+  applicationId    String                     @map("application_id") @db.Uuid
+  countryId        String                     @map("country_id") @db.Uuid
+  reviewerPersonId String?                    @map("reviewer_person_id") @db.Uuid
+  decision         RegistrationReviewDecision @default(PENDING)
+  notes            String?
+  correctionFields String[]                   @default([]) @map("correction_fields")
+  createdAt        DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  resolvedAt       DateTime?                  @map("resolved_at") @db.Timestamptz(6)
+
+  application RegistrationApplication @relation(fields: [countryId, applicationId], references: [countryId, id], onDelete: Restrict)
+  reviewer    Person?                 @relation(fields: [reviewerPersonId], references: [id], onDelete: Restrict)
+
+  @@index([countryId, applicationId, decision])
+  @@map("registration_reviews")
+}
+
+model RegistrationContactVerification {
+  id                String      @id @default(uuid()) @db.Uuid
+  personId          String      @map("person_id") @db.Uuid
+  applicationId     String?     @map("application_id") @db.Uuid
+  countryId         String?     @map("country_id") @db.Uuid
+  contactType       ContactType @map("contact_type")
+  valueNormalized   String      @map("value_normalized") @db.VarChar(255)
+  codeHash          String      @map("code_hash") @db.VarChar(128)
+  attempts          Int         @default(0)
+  maxAttempts       Int         @default(5) @map("max_attempts")
+  deliveryProvider  String      @map("delivery_provider") @db.VarChar(64)
+  providerMessageId String?     @map("provider_message_id") @db.VarChar(128)
+  expiresAt         DateTime    @map("expires_at") @db.Timestamptz(6)
+  verifiedAt        DateTime?   @map("verified_at") @db.Timestamptz(6)
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  person      Person                   @relation(fields: [personId], references: [id], onDelete: Restrict)
+  application RegistrationApplication? @relation(fields: [countryId, applicationId], references: [countryId, id], onDelete: Restrict)
+
+  @@index([personId, contactType, valueNormalized])
+  @@index([expiresAt, verifiedAt])
+  @@map("registration_contact_verifications")
+}
+
+// ============================================================================
+// Phase 6: Member Profile Management — Private Profile Photographs
+// ============================================================================
+
+model MemberProfilePhoto {
+  id               String                           @id @default(uuid()) @db.Uuid
+  membershipId     String                           @map("membership_id") @db.Uuid
+  personId         String                           @map("person_id") @db.Uuid
+  countryId        String                           @map("country_id") @db.Uuid
+  storageProvider  String                           @map("storage_provider") @db.VarChar(32)
+  storageBucket    String                           @map("storage_bucket") @db.VarChar(128)
+  storageKey       String                           @map("storage_key") @db.VarChar(512)
+  fileName         String                           @map("file_name") @db.VarChar(255)
+  fileExtension    String                           @map("file_extension") @db.VarChar(16)
+  declaredMimeType String                           @map("declared_mime_type") @db.VarChar(64)
+  detectedMimeType String?                          @map("detected_mime_type") @db.VarChar(64)
+  sizeBytes        BigInt?                          @map("size_bytes")
+  sha256           String?                          @db.VarChar(128)
+  uploadStatus     RegistrationDocumentUploadStatus @default(PENDING_UPLOAD) @map("upload_status")
+  scanStatus       RegistrationDocumentScanStatus   @default(PENDING_SCAN) @map("scan_status")
+  scanEngine       String?                          @map("scan_engine") @db.VarChar(64)
+  scanDetails      String?                          @map("scan_details") @db.VarChar(512)
+  scannedAt        DateTime?                        @map("scanned_at") @db.Timestamptz(6)
+  isCurrent        Boolean                          @default(false) @map("is_current")
+  uploadExpiresAt  DateTime                         @map("upload_expires_at") @db.Timestamptz(6)
+  uploadedAt       DateTime?                        @map("uploaded_at") @db.Timestamptz(6)
+  deletedAt        DateTime?                        @map("deleted_at") @db.Timestamptz(6)
+  createdAt        DateTime                         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime                         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  membership Membership @relation(fields: [countryId, membershipId], references: [countryId, id], onDelete: Restrict)
+  person     Person     @relation(fields: [personId], references: [id], onDelete: Restrict)
+  country    Country    @relation(fields: [countryId], references: [id], onDelete: Restrict)
+
+  @@unique([storageBucket, storageKey])
+  @@index([countryId, membershipId, uploadStatus])
+  @@index([scanStatus, uploadStatus])
+  @@index([personId])
+  @@map("member_profile_photos")
+}

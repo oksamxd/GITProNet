@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local uploads, storage & sensitive data
+.local-storage/
+uploads/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.crt
+*.dump
+*.bak
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Logs & OS
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

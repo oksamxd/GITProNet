@@ -1,0 +1,46 @@
+{
+  "name": "gitpronet-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GITProNet Membership & JANA Sponsorship Platform",
+  "packageManager": "pnpm@10.6.5",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:web": "pnpm --filter @gitpronet/web dev",
+    "dev:api": "pnpm --filter @gitpronet/api dev",
+    "dev:worker": "pnpm --filter @gitpronet/worker dev",
+    "build": "pnpm --filter \"./packages/*\" build && pnpm --filter @gitpronet/api build && pnpm --filter @gitpronet/worker build && pnpm --filter @gitpronet/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm --filter \"./packages/*\" test && pnpm --filter @gitpronet/api test && pnpm --filter @gitpronet/worker test",
+    "test:db": "pnpm --filter @gitpronet/api test:db",
+    "test:e2e": "pnpm --filter @gitpronet/web test:e2e",
+    "prisma:generate": "pnpm --filter @gitpronet/api prisma:generate",
+    "prisma:migrate": "pnpm --filter @gitpronet/api prisma:migrate",
+    "prisma:migrate:deploy": "pnpm --filter @gitpronet/api prisma:migrate:deploy",
+    "prisma:seed": "pnpm --filter @gitpronet/api prisma:seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/node": "^22.13.10",
+    "eslint": "^9.22.0",
+    "eslint-config-prettier": "^10.1.1",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "esbuild",
+      "prisma"
+    ]
+  }
+}

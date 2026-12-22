@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  verify:
+    name: Lint, Typecheck, Build, and Test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+          POSTGRES_DB: gitpronet_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres_ci_password@127.0.0.1:5432/gitpronet_ci?schema=public
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:4000/api/v1
+      WORKER_ID: gitpronet-worker-ci
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma clients
+        run: pnpm prisma:generate && pnpm --filter @gitpronet/worker prisma:generate
+
+      - name: Apply Prisma migrations
+        run: pnpm prisma:migrate:deploy
+
+      - name: Run controlled reference seed
+        run: pnpm prisma:seed
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build all packages and apps
+        run: pnpm build
+
+      - name: Run unit and API integration tests
+        run: pnpm test
+
+      - name: Run real PostgreSQL database integrity tests
+        run: pnpm test:db
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter @gitpronet/web exec playwright install chromium --with-deps
+
+      - name: Run Playwright E2E shell tests
+        run: pnpm test:e2e
