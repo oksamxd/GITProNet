@@ -27,14 +27,12 @@ services:
     plan: free
     healthCheckPath: /api/v1/health
     buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm prisma:generate && pnpm --filter "./packages/*" build && pnpm --filter @gitpronet/api build && pnpm --filter @gitpronet/api exec tsc prisma/seed.ts --outDir dist/prisma --module commonjs --target ES2022 --moduleResolution node --esModuleInterop --skipLibCheck --types node
-    startCommand: ./apps/api/node_modules/.bin/prisma migrate deploy --schema=apps/api/prisma/schema.prisma && node apps/api/dist/prisma/seed.js && node apps/api/dist/main.js
+    startCommand: ./apps/api/node_modules/.bin/prisma migrate deploy --schema=apps/api/prisma/schema.prisma && node --max-old-space-size=384 apps/api/dist/prisma/seed.js && node --max-old-space-size=384 apps/api/dist/main.js
     envVars:
       - key: NODE_ENV
         value: staging
       - key: NODE_VERSION
         value: 22.14.0
-      - key: NODE_OPTIONS
-        value: --max-old-space-size=384
       - key: LOG_LEVEL
         value: info
       - key: API_HOST
@@ -107,14 +105,12 @@ services:
     plan: free
     healthCheckPath: /
     buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter "./packages/*" build && pnpm --filter @gitpronet/web build
-    startCommand: cd apps/web && ./node_modules/.bin/next start -H 0.0.0.0 -p ${PORT:-3000}
+    startCommand: cd apps/web && NODE_OPTIONS=--max-old-space-size=384 ./node_modules/.bin/next start -H 0.0.0.0 -p ${PORT:-3000}
     envVars:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
         value: 22.14.0
-      - key: NODE_OPTIONS
-        value: --max-old-space-size=384
       - key: NEXT_PUBLIC_APP_NAME
         value: GITProNet
       - key: NEXT_PUBLIC_API_BASE_URL
